@@ -1,0 +1,134 @@
+# machine
+
+A Guile desktop where everything is a file: one repository that builds a
+whole computer with [GNU Guix](https://guix.gnu.org), runs
+[River](https://codeberg.org/river/river) with the
+[Gliver](https://codeberg.org/ebeem/gliver) window manager, and will carry
+[Hubert](https://github.com/mariuswin/hubert) (editor, folders, shell),
+page (a small browser) and kinds (one search over notes, mail, music,
+bookmarks and passwords). The design is in [SPEC.md](SPEC.md); where the
+machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
+
+> **Experimental.** The installer erases the disk you give it. Try it in a
+> virtual machine first (see [Testing](#testing)).
+
+**Status: build step 1 of 9.** A Guix System with full-disk encryption,
+River and Gliver started from a login manager, foot as the terminal, IceCat
+as the browser for now, the fonts of the shared settings, portals and a
+screen locker. Not yet: Hubert as a Guix package, kinds and q, page, the
+password, mail and music kinds.
+
+## Install
+
+Boot the [Guix System installation image](https://guix.gnu.org/download/)
+(1.5.0 or later), switch to a text console (Ctrl+Alt+F3), connect to the
+network, and as root:
+
+```sh
+guix shell curl nss-certs -- curl -fsSLO https://raw.githubusercontent.com/mariuswin/machine/main/install.sh
+sh install.sh
+```
+
+It asks for the disk, a login name, the host name, the time zone, the
+keyboard layout, the user's password and the disk passphrase, shows the disk
+and asks once more before erasing it. Then it:
+
+1. partitions the disk with [parti](https://github.com/mariuswin/parti):
+   an EFI system partition (or a BIOS boot partition) and a LUKS2 volume
+   holding btrfs with the subvolumes `@root` and `@home`;
+2. copies this repository to `/etc/machine` and writes two files for this
+   machine beside it: `host.scm` (host name, user, time zone, keyboard;
+   plain data) and `disk.scm` (the disk, for parti);
+3. runs `guix system init` with the Guix revision pinned in `channels.scm`,
+   through `guix time-machine`, which also sets up the user's home (Guix
+   Home).
+
+This downloads a few gigabytes and takes 30 to 90 minutes. Reboot, type the
+disk passphrase (GRUB asks, then the system), log in, and River with Gliver
+starts. Super+Return opens a terminal, Super+Space the launcher, and
+Super+Space h ? lists Gliver's keys. The root account is locked; the user
+may use `sudo`.
+
+Every question has an option (`sh install.sh --help`), for example:
+
+```sh
+sh install.sh --disk /dev/nvme0n1 --user anna --host lap \
+  --timezone Europe/Berlin --keyboard de
+```
+
+## Changing the machine
+
+Everything is in `/etc/machine`. Edit, then build and switch:
+
+```sh
+sudo /etc/machine/bin/machine reconfigure   # system and home in one go
+/etc/machine/bin/machine update             # newer Guix and parti in channels.scm
+sudo /etc/machine/bin/machine rollback      # back to the previous generation
+```
+
+| File | Holds |
+|---|---|
+| `channels.scm` | The pinned Guix revision, and parti as a channel |
+| `system.scm` | Disks (from `disk.scm` through parti), users, greetd starting River and Gliver, the screen locker, services |
+| `home.scm` | The user's programs, fonts and configuration files (Guix Home) |
+| `my/settings.scm` | Fonts, theme, terminal, keyboard: imported by Gliver (and later Hubert and page) |
+| `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands) |
+| `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
+| `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
+| `install.sh` | The installer |
+| `bin/machine` | reconfigure, build, update, rollback |
+| `tests/vm/` | The install test in QEMU |
+
+The repository is also a Guix channel (`.guix-channel`), so another
+configuration can use `(my packages)`.
+
+## How the session runs
+
+greetd shows a login prompt on virtual terminal 7. After login it starts a
+login shell (so Guix Home's environment is set), a D-Bus session bus, and
+`river -c gliver-loop`. The loop runs Gliver and starts it again if it
+crashes, for as long as River runs: windows stay open and only their
+arrangement is lost (the spec's known limit). Gliver reads
+`~/.config/gliver/init.scm`, which imports `(my settings)` and falls back to
+its own defaults if that fails.
+
+The passwords typed during installation are hashed on the installer and set
+at the first boot from a root-only file that is then deleted; they never
+enter the store. The first boot also locks root.
+
+## Testing
+
+```sh
+tests/vm/install-test.sh
+```
+
+Boots the official Guix 1.5.0 installation image in QEMU (UEFI, KVM),
+types its way to a root shell on the serial port, mounts a CD with this
+checkout and parti's, and runs `install.sh` with every answer given as an
+option. Then it boots the installed disk, answers the two passphrase
+prompts, logs in on the serial console and checks: btrfs on LUKS, the
+password set and the file gone, root locked, `sudo`, greetd, the home,
+`(my settings)` and the fonts, River and Gliver running, Gliver's log,
+Super+Return opening foot, and Gliver coming back after it is killed.
+Screenshots and serial transcripts go to `~/.cache/machine-vm/`. Needs Nix,
+KVM, network access and about an hour; the installation image (1.2 GB) is
+shared with parti's tests in `~/.cache/parti-vm/`. The test logs the user
+in without a password (`--autologin`) and puts a console on the serial port
+(`--serial-console`); a normal install does neither.
+
+## Next steps (the spec's build order)
+
+1. Guix machine with River, Gliver, terminal and browser: **done**, needs a
+   week of real use.
+2. Hubert on Guile: done in Hubert's repository (December 2026). Packaging
+   it for Guix is open: Hubert's GPUI needs Rust 1.100, and Guix has 1.98.
+3. Hubert with many windows.
+4. The shell buffer.
+5. Kinds and q (`sys/kinds.scm`) with files, notes and bookmarks.
+6. Passwords (passage).
+7. page, in its own repository.
+8. Mail. 9. Music.
+
+## License
+
+GPL-3.0-or-later, like Gliver, whose package definition is copied here.
