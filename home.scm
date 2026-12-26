@@ -28,7 +28,7 @@
 (home-environment
  (packages
   (append
-   (list gliver)
+   (list gliver page)
    (specifications->packages
     '(;; Terminal (for full-screen programs) and an ordinary browser until
       ;; page exists.

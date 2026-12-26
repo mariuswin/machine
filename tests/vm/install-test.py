@@ -366,6 +366,14 @@ def boot(args, workdir, disk, firmware):
               "for i in $(seq 30); do grep -q 'my settings) loaded' ~/.local/state/gliver/gliver.log && break; "
               "sleep 2; done; grep -q 'my settings) loaded' ~/.local/state/gliver/gliver.log", 90)
         sh.run("tail -20 ~/.local/state/gliver/gliver.log; pgrep -a -u $USER .", check=False)
+        check("page loads its modules (G-Golf, GTK, WebKit)", "page --help | grep -q Usage", 120)
+        check("page shows a page and writes ~/history.scm",
+              "printf '<title>VM test</title>' > /tmp/page-test.html && "
+              "export XDG_RUNTIME_DIR=/run/user/$(id -u) && "
+              "export WAYLAND_DISPLAY=$(cd $XDG_RUNTIME_DIR && ls wayland-* | grep -v lock | head -1) && "
+              "(page /tmp/page-test.html >/tmp/page-test.log 2>&1 &) && "
+              "for i in $(seq 60); do grep -q 'VM test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
+              "grep -q '(title . \"VM test\")' ~/history.scm", 150)
         time.sleep(5)
         screenshot(vm, workdir, "desktop")
         # Gliver's default key for a terminal: Super+Return.
