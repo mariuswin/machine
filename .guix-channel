@@ -1,0 +1,4 @@
+;; This repository doubles as a Guix channel: (my packages) and
+;; (my settings) for anyone who adds it to their channels.scm.
+(channel
+ (version 0))

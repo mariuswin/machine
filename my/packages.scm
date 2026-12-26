@@ -1,0 +1,77 @@
+;;; (my packages): programs of this machine that Guix does not have yet.
+;;;
+;;; gliver: copied from the definition in Gliver's own guix.scm until the
+;;; Guix pull request for it is merged (then delete it here and use Guix's).
+;;; Planned: hubert, page and sys (see README.md).
+
+(define-module (my packages)
+  #:use-module (guix packages)
+  #:use-module (guix git-download)
+  #:use-module (guix gexp)
+  #:use-module (guix build-system gnu)
+  #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (gnu packages bash)
+  #:use-module (gnu packages freedesktop)
+  #:use-module (gnu packages gnome)
+  #:use-module (gnu packages gtk)
+  #:use-module (gnu packages guile)
+  #:use-module (gnu packages guile-xyz)
+  #:use-module (gnu packages pkg-config)
+  #:use-module (gnu packages xdisorg)
+  #:use-module (gnu packages zig-xyz)
+  #:export (gliver))
+
+(define gliver
+  (let ((commit "aa652715a9f46a8a716c660f45523e419e5bb512")
+        (revision "0"))
+    (package
+      (name "gliver")
+      (version (git-version "0.0.6" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri (git-reference
+               (url "https://codeberg.org/ebeem/gliver")
+               (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "1lhkzfhf0z60pyd6pir0dxj9zpv7p4indz3zil93qlb9z8vp6wmn"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list
+        #:make-flags #~(list (string-append "PREFIX=" #$output))
+        #:phases
+        #~(modify-phases %standard-phases
+            (delete 'configure)
+            ;; The programs find their own modules and Guile-Cairo's
+            ;; without anything on the user's load path.
+            (add-after 'install 'wrap
+              (lambda _
+                (let ((site "/share/guile/site/3.0")
+                      (ccache "/lib/guile/3.0/site-ccache")
+                      (dirs (list #$output #$(this-package-input "guile-cairo"))))
+                  (for-each
+                   (lambda (program)
+                     (wrap-program (string-append #$output "/bin/" program)
+                       `("GUILE_LOAD_PATH" prefix
+                         ,(map (lambda (d) (string-append d site)) dirs))
+                       `("GUILE_LOAD_COMPILED_PATH" prefix
+                         ,(map (lambda (d) (string-append d ccache)) dirs))))
+                   '("gliver" "gliver-repl"))))))))
+      (native-inputs (list pkg-config guile-3.0))
+      (inputs (list bash-minimal
+                    guile-3.0
+                    guile-cairo
+                    librsvg
+                    libxkbcommon
+                    pango
+                    river
+                    wayland
+                    wayland-protocols))
+      (synopsis "Guile Scheme window manager for River")
+      (description
+       "Gliver brings the keyboard-driven, manual-tiling workflow of StumpWM to
+Wayland, using River as the compositor and GNU Guile as the extension
+language.")
+      (home-page "https://codeberg.org/ebeem/gliver")
+      (license license:gpl3+))))
