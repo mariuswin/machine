@@ -15,8 +15,8 @@ machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
 **Status: build step 1 of 9.** A Guix System with full-disk encryption,
 River and Gliver started from a login manager, foot as the terminal, IceCat
 as the browser for now, the fonts of the shared settings, portals and a
-screen locker. Not yet: Hubert as a Guix package, kinds and q, page, the
-password, mail and music kinds.
+screen locker, and a first cut of page. Not yet: Hubert as a Guix package,
+kinds and q, the password, mail and music kinds.
 
 ## Install
 

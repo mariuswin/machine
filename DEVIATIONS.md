@@ -47,5 +47,10 @@ Where the machine differs from the spec, and choices the spec leaves open.
 11. **No swap.** Swap outside the encrypted volume would leak memory to
     disk; encrypted swap or a swap file on btrfs can come later.
 12. **Not yet in step 1:** `sys/`, `config/hubert/`, `config/page/` and
-    the hubert, page and sys packages (later steps); mbsync, msmtp and
-    notmuch configuration (step 8).
+    the hubert and sys packages (later steps); mbsync, msmtp and notmuch
+    configuration (step 8).
+13. **page is installed ahead of step 7** (first cut, 2026-12-27): the
+    package in `my/packages.scm` is copied from `guix.scm` in page's
+    repository and pinned to a commit. The VM test checks that it loads and
+    that it shows a local page and writes `~/history.scm`. IceCat stays
+    until page has been the browser for a week.
