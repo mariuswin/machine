@@ -73,9 +73,13 @@
           (start
            #~(lambda _
                (let ((file "/etc/machine-passwords"))
-                 (when (file-exists? file)
-                   (system (string-append #$(file-append shadow "/sbin/chpasswd")
-                                          " -e < " file))
+                 ;; Root is locked and the file deleted only once the
+                 ;; user's password is set; otherwise the next boot retries.
+                 (when (and (file-exists? file)
+                            (zero? (system
+                                    (string-append
+                                     #$(file-append shadow "/sbin/chpasswd")
+                                     " -e < " file))))
                    (system* #$(file-append shadow "/bin/passwd") "-l" "root")
                    (delete-file file))
                  #t)))))))

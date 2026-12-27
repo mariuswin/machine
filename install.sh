@@ -212,7 +212,9 @@ cat /mnt/etc/machine/host.scm
 
 # The user's password, hashed; system.scm sets it at the first boot and
 # deletes the file.
-salt=$(head -c 12 /dev/urandom | base64 | tr -d '/+=' | cut -c1-16)
+# No "n" in the salt: chpasswd in shadow 4.19 rejects salts containing it
+# (its hash regex has [^$:\\n], a literal backslash-n).
+salt=$(head -c 18 /dev/urandom | base64 | tr -d '/+=n' | cut -c1-16)
 hash=$(printf '%s\n' "$password" | guix shell guile -- guile --no-auto-compile -c \
   "(use-modules (ice-9 rdelim)) (display (crypt (read-line) \"\$6\$$salt\$\"))")
 unset password
