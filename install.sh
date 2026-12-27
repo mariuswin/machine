@@ -226,6 +226,15 @@ if herd status cow-store >/dev/null 2>&1; then
   herd start cow-store /mnt
 fi
 cd /mnt/etc/machine
+# Fetch the pinned channels first, retrying: Codeberg sometimes answers the
+# large clone with 504. system init then uses the cached checkout.
+tries=0
+until guix time-machine -C channels.scm -- describe; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 3 ] || die "could not fetch the channels in channels.scm"
+  say "Fetching the channels failed; trying again in 30 s"
+  sleep 30
+done
 guix time-machine -C channels.scm -- \
   system init -L /mnt/etc/machine system.scm /mnt
 
