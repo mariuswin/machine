@@ -81,7 +81,7 @@ language.")
       (license license:gpl3+))))
 
 (define page
-  (let ((commit "308cc24e05f68ce559d12b8679e651b384b23eaa")
+  (let ((commit "e79e4a0be8f168ff71938e48ac17a9fbab4f8866")
         (revision "0"))
     (package
       (name "page")
@@ -94,7 +94,7 @@ language.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1fl38792z9jmh2qljcnri8mkapj4mm31d45lmln4dfbjrkdl900i"))))
+          (base32 "1wx3jsb2n5kapk7lqgfbhgyshycwfhn95ihaqfrvxfypq3g3358z"))))
       (build-system gnu-build-system)
       (arguments
        (list
