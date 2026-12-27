@@ -10,6 +10,7 @@
 
 (define-module (my settings)
   #:use-module (ice-9 match)
+  #:use-module (srfi srfi-1)
   #:export (font-text font-code font-ui font-size theme
             keyboard-layouts terminal host-ref))
 
@@ -21,10 +22,17 @@
 (define terminal "foot")
 
 (define host-file
-  ;; Next to this file in the repository, or in ~/.config/machine where
-  ;; Guix Home puts a copy.
-  (let ((here (dirname (dirname (or (current-filename) "./my/settings.scm")))))
-    (string-append here "/host.scm")))
+  ;; Next to this file in the repository, else the copy Guix Home puts in
+  ;; ~/.config/machine (the module itself is then a link into the store, so
+  ;; "next to this file" is the store), else the system's checkout.
+  (let ((here (dirname (dirname (or (current-filename) "./my/settings.scm"))))
+        (config (or (getenv "XDG_CONFIG_HOME")
+                    (string-append (or (getenv "HOME") "") "/.config"))))
+    (or (find file-exists?
+              (list (string-append here "/host.scm")
+                    (string-append config "/machine/host.scm")
+                    "/etc/machine/host.scm"))
+        "/etc/machine/host.scm")))
 
 (define host
   (catch #t
