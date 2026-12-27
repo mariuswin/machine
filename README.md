@@ -15,8 +15,8 @@ machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
 **Status: build step 1 of 9.** A Guix System with full-disk encryption,
 River and Gliver started from a login manager, foot as the terminal, IceCat
 as the browser for now, the fonts of the shared settings, portals and a
-screen locker, and a first cut of page. Not yet: Hubert as a Guix package,
-kinds and q, the password, mail and music kinds.
+screen locker, a first cut of page, and Hubert. Not yet: kinds and q, the
+password, mail and music kinds.
 
 ## Install
 
@@ -72,7 +72,9 @@ sudo /etc/machine/bin/machine rollback      # back to the previous generation
 | `system.scm` | Disks (from `disk.scm` through parti), users, greetd starting River and Gliver, the screen locker, services |
 | `home.scm` | The user's programs, fonts and configuration files (Guix Home) |
 | `my/settings.scm` | Fonts, theme, terminal, keyboard: imported by Gliver (and later Hubert and page) |
-| `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands) |
+| `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands), page, Hubert |
+| `my/rust.scm` | Rust 1.99 and 1.100, built from Guix's 1.98, for Hubert's GPUI |
+| `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
 | `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
@@ -120,8 +122,8 @@ in without a password (`--autologin`) and puts a console on the serial port
 
 1. Guix machine with River, Gliver, terminal and browser: **done**, needs a
    week of real use.
-2. Hubert on Guile: done in Hubert's repository (December 2026). Packaging
-   it for Guix is open: Hubert's GPUI needs Rust 1.100, and Guix has 1.98.
+2. Hubert on Guile: done in Hubert's repository (December 2026), and
+   packaged here (Rust 1.100 from `my/rust.scm`).
 3. Hubert with many windows.
 4. The shell buffer.
 5. Kinds and q (`sys/kinds.scm`) with files, notes and bookmarks.

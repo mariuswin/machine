@@ -47,10 +47,23 @@ Where the machine differs from the spec, and choices the spec leaves open.
 11. **No swap.** Swap outside the encrypted volume would leak memory to
     disk; encrypted swap or a swap file on btrfs can come later.
 12. **Not yet in step 1:** `sys/`, `config/hubert/`, `config/page/` and
-    the hubert and sys packages (later steps); mbsync, msmtp and notmuch
+    the sys package (later steps); mbsync, msmtp and notmuch
     configuration (step 8).
 13. **page is installed ahead of step 7** (first cut, 2026-12-27): the
     package in `my/packages.scm` is copied from `guix.scm` in page's
     repository and pinned to a commit. The VM test checks that it loads and
     that it shows a local page and writes `~/history.scm`. IceCat stays
     until page has been the browser for a week.
+14. **Hubert is installed ahead of its step** (2026-12-27), pinned to a
+    commit in `my/packages.scm`:
+    - GPUI needs Rust 1.100 and the pinned Guix stops at 1.98, so
+      `my/rust.scm` builds 1.99 and 1.100 the way Guix chains its Rusts.
+      Nothing serves them as substitutes: the first build compiles both
+      (about two hours on 10 cores). Drop the module once Guix has 1.100.
+    - helix-core comes from Guix's helix source (the same 25.07.1 tag),
+      packaged as crates by `rust-helix`.
+    - Guix's helix builds no tree-sitter grammars, so Hubert has no syntax
+      highlighting on the machine yet.
+    - The package runs no tests: Hubert's GUI tests need a compositor.
+    - Updating Hubert: new commit and hash in `my/packages.scm`, then
+      `python3 tools/gen-crates.py <hubert>/Cargo.lock my/rust-crates.scm`.
