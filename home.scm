@@ -22,8 +22,10 @@
 
 (define foot.ini
   (plain-file "foot.ini"
+              ;; foot 1.26 and later: [colors-light] with initial-color-theme.
               (string-append "[main]\nfont=" font-code ":size=" (number->string font-size)
-                             "\n\n[colors]\nbackground=fbfaf5\nforeground=2b2a27\n")))
+                             "\ninitial-color-theme=light"
+                             "\n\n[colors-light]\nbackground=fbfaf5\nforeground=2b2a27\n")))
 
 (home-environment
  (packages
