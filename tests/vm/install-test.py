@@ -299,7 +299,11 @@ def install(args, workdir):
             timeout=args.install_timeout, check=False)
         log(f"install.sh exited with {status} after {int(time.time() - t0)} s")
         if status != 0:
-            raise AssertionError(f"install.sh failed:\n{out[-5000:]}")
+            # The build logs live in the installer's RAM; show them now.
+            _, logs = sh.run("for f in $(grep -ao \"/var/log/guix/drvs/[^']*\" /root/install.log"
+                             " | sort -u); do echo \"== $f\"; zcat \"$f\" | tail -120; done",
+                             check=False)
+            raise AssertionError(f"install.sh failed:\n{out[-5000:]}\n{logs}")
         sh.run("test -f /mnt/etc/machine/host.scm && test -f /mnt/etc/machine/disk.scm && "
                "test -f /mnt/etc/machine-passwords && cat /mnt/etc/machine/host.scm")
         sh.run("sync")
