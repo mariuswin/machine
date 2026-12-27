@@ -81,7 +81,7 @@ language.")
       (license license:gpl3+))))
 
 (define page
-  (let ((commit "e79e4a0be8f168ff71938e48ac17a9fbab4f8866")
+  (let ((commit "025c4bd4324dfa75f5d2e38eb92f0b704e7b84b0")
         (revision "0"))
     (package
       (name "page")
@@ -94,7 +94,7 @@ language.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1wx3jsb2n5kapk7lqgfbhgyshycwfhn95ihaqfrvxfypq3g3358z"))))
+          (base32 "0jf9wczjv27lhnxfjskh226ss6s90hsy5j4cj2knlhl3wl24lhwx"))))
       (build-system gnu-build-system)
       (arguments
        (list
@@ -104,7 +104,15 @@ language.")
         #:phases
         #~(modify-phases %standard-phases
             (delete 'configure)
-            (add-after 'install 'wrap
+            ;; patch-shebangs cannot handle "env -S"; Guile's meta switch (a
+            ;; lone "\", the arguments on the next line) passes them instead.
+            (add-after 'install 'patch-guile-shebang
+              (lambda _
+                (substitute* (string-append #$output "/bin/page")
+                  (("^#!/usr/bin/env -S guile -e main -s")
+                   (string-append "#!" #$(this-package-input "guile")
+                                  "/bin/guile \\\n-e main -s")))))
+            (add-after 'patch-guile-shebang 'wrap
               (lambda _
                 (let ((site "/share/guile/site/3.0")
                       (ccache "/lib/guile/3.0/site-ccache")
