@@ -30,7 +30,7 @@
 (home-environment
  (packages
   (append
-   (list gliver page)
+   (list gliver page hubert)
    (specifications->packages
     '(;; Terminal (for full-screen programs) and an ordinary browser until
       ;; page exists.
