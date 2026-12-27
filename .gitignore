@@ -1,3 +1,5 @@
 # Written by install.sh for one machine; not shared.
 /host.scm
 /disk.scm
+__pycache__/
+/.claude/

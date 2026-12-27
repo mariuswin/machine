@@ -144,7 +144,7 @@ class QMP:
 
 
 class VM:
-    def __init__(self, workdir, name, firmware, disk, cdroms=(), memory=4096):
+    def __init__(self, workdir, name, firmware, disk, cdroms=(), memory=4096, cd_first=False):
         self.dir = workdir
         self.serial_path = os.path.join(workdir, f"{name}.serial")
         self.qmp_path = os.path.join(workdir, f"{name}.qmp")
@@ -159,7 +159,7 @@ class VM:
                "-qmp", f"unix:{self.qmp_path},server=on,wait=off",
                "-nic", "user,model=virtio-net-pci",
                "-drive", f"file={disk},if=none,id=hd0,format=qcow2,discard=unmap",
-               "-device", "virtio-blk-pci,drive=hd0,bootindex=1"]
+               "-device", f"virtio-blk-pci,drive=hd0,bootindex={3 if cd_first else 1}"]
         if firmware:
             code, vars_ = firmware
             cmd += ["-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={code}",
@@ -324,11 +324,18 @@ def boot(args, workdir, disk, firmware):
     log("booting the installed system")
     vm = VM(workdir, "boot", firmware, disk, memory=4096)
     try:
-        for prompt in [r"Enter passphrase for", r"[Pp]assphrase for /dev/"]:
-            vm.serial.expect(prompt, 600)
-            time.sleep(0.5)
+        # GRUB asks; newer Guix passes the key on to the initrd, older Guix
+        # asks there a second time.
+        vm.serial.expect(r"Enter passphrase for", 600)
+        time.sleep(0.5)
+        vm.serial.send(PASSPHRASE + "\r")
+        log("answered GRUB's passphrase prompt")
+        m = vm.serial.expect(r"([Pp]assphrase for /dev/|luks-master-key: unlocked)", 600)
+        if m.group(1).lower().startswith(b"passphrase"):
             vm.serial.send(PASSPHRASE + "\r")
-            log(f"answered {prompt!r}")
+            log("answered the initrd's passphrase prompt")
+        else:
+            log("the initrd used the key from GRUB")
         vm.serial.expect(r"login: ", 900)
         time.sleep(20)  # let greetd log the user in on the screen
         vm.serial.send(USER + "\r")
@@ -355,10 +362,11 @@ def boot(args, workdir, disk, firmware):
         check("first-boot password file is gone", "test ! -e /etc/machine-passwords")
         check("sudo works with the chosen password", f"{sudo} true")
         check("root is locked", f"{sudo} passwd -S root | grep -q ' L '")
-        check("greetd runs", f"{sudo} herd status greetd | grep -q 'running'")
+        check("greetd runs", f"{sudo} herd status term-tty7 | grep -q 'running'")
         check("home is set up", "test -L ~/.guix-home && test -f ~/.config/gliver/init.scm")
         check("(my settings) loads",
               "guile -c \"(use-modules (my settings)) (exit (equal? (host-ref 'keyboard #f) '(\\\"de\\\")))\"")
+        check("foot accepts its config", "foot --check-config")
         check("fonts from the settings", "fc-list | grep -q Libertinus && fc-list | grep -q Cascadia")
         check("River runs", "for i in $(seq 60); do pgrep -u $USER -x river && break; sleep 2; done", 150)
         check("Gliver runs", "for i in $(seq 60); do pgrep -u $USER -f gliver-real && break; sleep 2; done", 150)
