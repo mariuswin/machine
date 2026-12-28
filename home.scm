@@ -47,6 +47,7 @@
    ;; (my settings) and host.scm, for every Guile program of the user.
    (service home-xdg-configuration-files-service-type
             `(("gliver/init.scm" ,(machine-file "config/gliver/init.scm"))
+              ("hubert/init.scm" ,(machine-file "config/hubert/init.scm"))
               ("foot/foot.ini" ,foot.ini)
               ("machine/my/settings.scm" ,(machine-file "my/settings.scm"))
               ,@(if (file-exists? (string-append here "/host.scm"))

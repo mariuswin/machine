@@ -4,6 +4,12 @@
 ;;; between them. Hubert and page only open windows; new ones go into the
 ;;; focused stack. Keys: Gliver's defaults (s- is the Super key); s-SPC h ?
 ;;; lists them.
+;;;
+;;; The paper look covers the whole screen: no bar, no borders, no gaps at
+;;; the edges. Side-by-side windows are parted by a one-pixel black line
+;;; (the background showing through the gap between them). The clock and
+;;; the battery are in Hubert's status line. At startup Gliver opens one
+;;; Hubert window on the home folder.
 
 (use-modules (gliver core)
              (gliver contrib commands)
@@ -30,17 +36,33 @@
 (keybindings-clear!)
 (keybindings-gliver-install-default!)
 
-;; Borders and tabs: a tab is a window stacked with others in one container.
-(container-border-enable!)
+;; Paper: a white screen, windows edge to edge, a black hairline between.
+(set! *wallpaper* "#000000")
+(set! *container-outer-gap* 0)
+(set! *container-inner-gap* 1)
+(set! *container-border-width* 0)
+(set! *window-border-width* 0)
+
+;; Tabs only where windows are stacked, in paper colours (a tab is a window
+;; stacked with others in one container).
+(define paper "#fffff8")
+(define ink "#151515")
+(set! *container-tab-indicator-show-single-window?* #f)
+(set! *container-tab-indicator-font* (setting 'font-text "Libertinus Serif"))
+(set! *container-tab-indicator-active-bg-color* ink)
+(set! *container-tab-indicator-active-text-color* paper)
+(set! *container-tab-indicator-inactive-bg-color* paper)
+(set! *container-tab-indicator-inactive-text-color* ink)
+(set! *container-tab-indicator-unfocused-active-bg-color* "#77756c")
+(set! *container-tab-indicator-unfocused-active-text-color* paper)
 (container-tab-indicator-enable!)
 
 ;; Launcher and palette (s-SPC), and key hints.
 (gleui-install-all!)
 (which-key-enable!)
 
-(define main-statusbar
-  (make-statusbar
-   #:modules-center
-   (list (make-module-date #:formats '("%a %d %b  %H:%M")))))
-(statusbar-assign-all! main-statusbar)
-(statusbar-enable!)
+;; One Hubert window on the home folder at login (not again when Gliver is
+;; restarted and Hubert is still running).
+(gliver-hook-add! *startup-hook*
+  (lambda ()
+    (command-run-by-name 'exec "pgrep -x .hubert-real >/dev/null || hubert ~")))
