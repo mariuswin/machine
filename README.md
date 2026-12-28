@@ -75,6 +75,7 @@ sudo /etc/machine/bin/machine rollback      # back to the previous generation
 | `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands), page, Hubert |
 | `my/rust.scm` | Rust 1.99 and 1.100, built from Guix's 1.98, for Hubert's GPUI |
 | `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
+| `my/helix-grammars.scm` | Tree-sitter grammars for Hubert's highlighting, generated from helix's `languages.toml` by `tools/gen-grammars.py` |
 | `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
