@@ -74,3 +74,19 @@ Where the machine differs from the spec, and choices the spec leaves open.
       `python3 tools/gen-crates.py <hubert>/Cargo.lock my/rust-crates.scm`;
       when Hubert moves to a new helix, also
       `python3 tools/gen-grammars.py <helix>/languages.toml my/helix-grammars.scm`.
+15. **The paper look covers the whole machine** (the user's decision,
+    2026-12-28):
+    - Hubert's paper flavour is the machine's standard
+      (`config/hubert/init.scm`), with one change: a status line (clock,
+      battery) instead of the running head, because Gliver shows no bar.
+      Hubert gained a `tick` hook for it (every ten seconds), so the clock
+      moves without input.
+    - Gliver has no status bar, no borders and no gaps at the screen
+      edges; side-by-side windows are parted by a one-pixel black line
+      (the black background in a one-pixel gap). Tabs show only for stacked
+      windows, in ink and paper colours.
+    - Splits belong to Gliver; Hubert has none.
+    - At login Gliver opens one Hubert window on the home folder (dired).
+    - Later: one table of text-editing keys in `my/settings.scm`, from which
+      `~/.inputrc` (Bash and Gash in foot) is generated, so every text
+      field edits like Hubert.
