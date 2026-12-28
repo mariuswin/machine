@@ -272,7 +272,7 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "e53a88100bf3acf6d60fab28dfa293b0bce3cee0")
+  (let ((commit "2ac9a90ad52210531ced3b714a121acb5d7a6f86")
         (revision "0"))
     (package
       (name "hubert")
