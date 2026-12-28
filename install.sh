@@ -13,6 +13,9 @@
 #      time zone, keyboard) and disk.scm beside it;
 #   3. runs `guix system init` with the Guix revision pinned in channels.scm
 #      (through guix time-machine), which also sets up the user's home.
+# The system gets the standard Linux kernel, firmware and CPU microcode from
+# nonguix (https://gitlab.com/nonguix/nonguix), so Wi-Fi and graphics work;
+# --libre keeps Guix's free kernel (linux-libre) and no firmware instead.
 # Then reboot. The disk is erased; nothing is asked twice.
 #
 # Options (each one skips its question):
@@ -22,6 +25,7 @@
 #   --keyboard LAYOUT   e.g. de, or "us intl" (layout and variant)
 #   --locale LOCALE     default en_US.utf8
 #   --no-encrypt        plain btrfs root instead of LUKS
+#   --libre             Guix's free kernel, no nonfree firmware or microcode
 #   --password-file F   the user's password (first line), instead of asking
 #   --passphrase-file F the disk passphrase (whole file), instead of asking
 #   --source DIR        this repository from DIR instead of cloning it
@@ -36,7 +40,7 @@ parti_url=https://github.com/mariuswin/parti
 
 disk='' user='' full_name='' host='' timezone='' keyboard='' locale=en_US.utf8
 encrypt=yes password_file='' passphrase_file='' source='' parti='' yes=''
-serial_console=no autologin=no
+serial_console=no autologin=no libre=no
 
 die() { echo "install.sh: $*" >&2; exit 1; }
 say() { printf '\n==> %s\n' "$*"; }
@@ -51,6 +55,7 @@ while [ $# -gt 0 ]; do
     --keyboard) keyboard=$2; shift ;;
     --locale) locale=$2; shift ;;
     --no-encrypt) encrypt=no ;;
+    --libre) libre=yes ;;
     --password-file) password_file=$2; shift ;;
     --passphrase-file) passphrase_file=$2; shift ;;
     --source) source=$2; shift ;;
@@ -189,7 +194,7 @@ cp "$work/disk.scm" /mnt/etc/machine/disk.scm
 # host.scm is data: written by Guile's `write`, so any text is quoted right.
 MACHINE_HOST=$host MACHINE_USER=$user MACHINE_FULL_NAME=$full_name \
 MACHINE_TIMEZONE=$timezone MACHINE_LOCALE=$locale MACHINE_KEYBOARD=$keyboard \
-MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin \
+MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin MACHINE_LIBRE=$libre \
   guix shell guile -- guile --no-auto-compile -c '
 (use-modules (ice-9 pretty-print))
 (define (env name) (or (getenv name) ""))
@@ -206,7 +211,8 @@ MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin \
        (locale . ,(env "MACHINE_LOCALE"))
        (keyboard . ,(words (env "MACHINE_KEYBOARD")))
        (serial-console . ,(string=? (env "MACHINE_SERIAL") "yes"))
-       (autologin . ,(string=? (env "MACHINE_AUTOLOGIN") "yes")))
+       (autologin . ,(string=? (env "MACHINE_AUTOLOGIN") "yes"))
+       (libre . ,(string=? (env "MACHINE_LIBRE") "yes")))
      port)))'
 cat /mnt/etc/machine/host.scm
 
@@ -235,8 +241,15 @@ until guix time-machine -C channels.scm -- describe; do
   say "Fetching the channels failed; trying again in 30 s"
   sleep 30
 done
+# nonguix's kernel comes from its substitute server (key in my/nonguix.pub)
+# instead of being compiled here; the installed system trusts it too.
+substitutes=''
+if [ "$libre" = no ]; then
+  guix archive --authorize < my/nonguix.pub
+  substitutes="--substitute-urls=https://bordeaux.guix.gnu.org https://ci.guix.gnu.org https://substitutes.nonguix.org"
+fi
 guix time-machine -C channels.scm -- \
-  system init -L /mnt/etc/machine system.scm /mnt
+  system init ${substitutes:+"$substitutes"} -L /mnt/etc/machine system.scm /mnt
 
 if [ -f "$work/luks.key" ]; then
   shred -u "$work/luks.key" 2>/dev/null || rm -f "$work/luks.key"

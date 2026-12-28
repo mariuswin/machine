@@ -12,6 +12,15 @@ machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
 > **Experimental.** The installer erases the disk you give it. Try it in a
 > virtual machine first (see [Testing](#testing)).
 
+> **Not only free software, by default.** The machine runs the standard
+> Linux kernel, nonfree firmware and CPU microcode from
+> [nonguix](https://gitlab.com/nonguix/nonguix), so Wi-Fi, graphics and
+> the rest work on ordinary hardware, and it trusts nonguix's substitute
+> server for them. To opt out, install with `sh install.sh --libre` (or set
+> `(libre . #t)` in `/etc/machine/host.scm` and reconfigure): Guix's free
+> kernel, linux-libre, and no firmware blobs. The nonguix channel is still
+> fetched then, but nothing from it is used.
+
 **Status: build step 1 of 9.** A Guix System with full-disk encryption,
 River and Gliver started from a login manager, foot as the terminal, IceCat
 as the browser for now, the fonts of the shared settings, portals and a
@@ -71,13 +80,14 @@ sudo /etc/machine/bin/machine rollback      # back to the previous generation
 
 | File | Holds |
 |---|---|
-| `channels.scm` | The pinned Guix revision, and parti as a channel |
+| `channels.scm` | The pinned Guix revision, parti, and nonguix (kernel, firmware) |
 | `system.scm` | Disks (from `disk.scm` through parti), users, greetd starting River and Gliver, the screen locker, services |
 | `home.scm` | The user's programs, fonts and configuration files (Guix Home) |
 | `my/settings.scm` | Fonts, theme, terminal, keyboard: imported by Gliver (and later Hubert and page) |
 | `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands), page, Hubert |
 | `my/rust.scm` | Rust 1.99 and 1.100, built from Guix's 1.98, for Hubert's GPUI |
 | `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
+| `my/nonguix.pub` | nonguix's substitute signing key |
 | `my/helix-grammars.scm` | Tree-sitter grammars for Hubert's highlighting, generated from helix's `languages.toml` by `tools/gen-grammars.py` |
 | `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
@@ -146,9 +156,6 @@ Also to do, outside that order:
   3.5 min), and running `guix time-machine`. The goal is an install in
   under 10 minutes. Later perhaps a substitute server of our own
   (`guix publish`) for updates.
-- **Wi-Fi firmware**: the Guix kernel (linux-libre) has none for Intel
-  Wi-Fi (e.g. AC 9560), so such a laptop has no network. That needs the
-  nonguix kernel and firmware, as an option in `host.scm`.
 - **Disks that move between computers** (USB SSDs): GRUB at the
   removable-media path `EFI/BOOT/BOOTX64.EFI` as well
   (`grub-efi-removable-bootloader`), so any PC's firmware finds it.

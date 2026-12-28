@@ -1,5 +1,7 @@
-;; The pinned channels: the Guix revision the machine is built from, and
-;; parti, which turns disk.scm into the file systems of system.scm.
+;; The pinned channels: the Guix revision the machine is built from; parti,
+;; which turns disk.scm into the file systems of system.scm; and nonguix,
+;; for the standard Linux kernel, firmware and CPU microcode (system.scm
+;; uses it unless host.scm says (libre . #t)).
 ;; Update with `bin/machine update` (prints the new commits to paste here).
 (list (channel
        (name 'guix)
@@ -15,4 +17,14 @@
        (name 'parti)
        (url "https://github.com/mariuswin/parti")
        (branch "main")
-       (commit "98c37a4b1a7c2a60362f698e6d81933e2f08c94a")))
+       (commit "98c37a4b1a7c2a60362f698e6d81933e2f08c94a"))
+      (channel
+       (name 'nonguix)
+       (url "https://gitlab.com/nonguix/nonguix")
+       (branch "master")
+       (commit "2bd10bd1021455050cd0889e265ed715b9c872d6")
+       (introduction
+        (make-channel-introduction
+         "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
+         (openpgp-fingerprint
+          "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5")))))

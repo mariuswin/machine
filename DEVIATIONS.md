@@ -94,3 +94,12 @@ Where the machine differs from the spec, and choices the spec leaves open.
     - Later: one table of text-editing keys in `my/settings.scm`, from which
       `~/.inputrc` (Bash and Gash in foot) is generated, so every text
       field edits like Hubert.
+16. **The standard Linux kernel and nonfree firmware by default** (the
+    user's decision, 2026-12-29; answers the spec's open question whether
+    the hardware runs on Guix's free kernel). The test PC's Intel Wi-Fi
+    (AC 9560) has no firmware in linux-libre, so it had no network. Now
+    nonguix is a pinned channel, and `system.scm` uses its `linux`,
+    `linux-firmware` and `microcode-initrd`, with nonguix's substitute
+    server and key (`my/nonguix.pub`) so the kernel is not compiled. Opt
+    out with `install.sh --libre` or `(libre . #t)` in `host.scm`; the
+    README says so at the top.

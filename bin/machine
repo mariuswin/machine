@@ -5,7 +5,8 @@
 #   machine reconfigure   build system.scm (and the user's home) and switch
 #                         to it; needs root
 #   machine build         only build it, to see that it builds
-#   machine update        move channels.scm to the newest Guix and parti
+#   machine update        move channels.scm to the newest Guix, parti and
+#                         nonguix
 #                         commits (then run reconfigure)
 #   machine rollback      back to the previous system generation; needs root
 set -eu
@@ -20,13 +21,15 @@ case ${1-} in
     latest() { git ls-remote "$1" "refs/heads/$2" | cut -f1; }
     guix_commit=$(latest https://codeberg.org/guix/guix.git master)
     parti_commit=$(latest https://github.com/mariuswin/parti main)
-    [ -n "$guix_commit" ] && [ -n "$parti_commit" ] || { echo "cannot reach the channels" >&2; exit 1; }
-    awk -v g="$guix_commit" -v p="$parti_commit" '
-      /\(name .guix\)/ { ch = "guix" } /\(name .parti\)/ { ch = "parti" }
-      /\(commit "/ { sub(/"[0-9a-f]+"/, "\"" (ch == "guix" ? g : p) "\"") }
+    nonguix_commit=$(latest https://gitlab.com/nonguix/nonguix master)
+    [ -n "$guix_commit" ] && [ -n "$parti_commit" ] && [ -n "$nonguix_commit" ] ||
+      { echo "cannot reach the channels" >&2; exit 1; }
+    awk -v g="$guix_commit" -v p="$parti_commit" -v n="$nonguix_commit" '
+      /\(name .guix\)/ { ch = g } /\(name .parti\)/ { ch = p } /\(name .nonguix\)/ { ch = n }
+      /\(commit "/ { sub(/"[0-9a-f]+"/, "\"" ch "\"") }
       { print }' channels.scm > channels.scm.new
     mv channels.scm.new channels.scm
     git diff --stat -- channels.scm 2>/dev/null || true
-    echo "channels.scm: guix $guix_commit, parti $parti_commit" ;;
+    echo "channels.scm: guix $guix_commit, parti $parti_commit, nonguix $nonguix_commit" ;;
   *) sed -n '2,/^set -eu/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 2 ;;
 esac

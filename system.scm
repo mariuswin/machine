@@ -5,7 +5,8 @@
 ;;;
 ;;; Two files next to this one belong to one machine and are not in git;
 ;;; install.sh writes them:
-;;;   host.scm  data, read with `read`: host name, user, time zone, keyboard
+;;;   host.scm  data, read with `read`: host name, user, time zone, keyboard,
+;;;             and (libre . #t) for Guix's free kernel without firmware
 ;;;   disk.scm  the disks, described for parti (file systems, LUKS, boot)
 
 (use-modules (gnu)
@@ -14,9 +15,11 @@
              (guix gexp)
              (ice-9 match)
              (parti guix)
+             (nongnu packages linux)
+             (nongnu system linux-initrd)
              (my packages))
 (use-service-modules base desktop shepherd xorg)
-(use-package-modules admin bash glib window-management zig-xyz)
+(use-package-modules admin bash glib linux window-management zig-xyz)
 
 ;; This folder. Guix gives loaded files a name; under a plain `load` there
 ;; is none, and the folder is the current one (bin/machine changes to it).
@@ -33,6 +36,20 @@
 (define user (host-ref 'user "user"))
 (define keyboard (apply keyboard-layout (host-ref 'keyboard '("us"))))
 (define serial-console? (host-ref 'serial-console #f))
+
+;; The standard Linux kernel, all firmware and CPU microcode from nonguix,
+;; so Wi-Fi, graphics and the rest work; (libre . #t) in host.scm keeps
+;; Guix's linux-libre and no firmware blobs instead.
+(define libre? (host-ref 'libre #f))
+
+;; nonguix's substitute server, so its kernel is downloaded, not compiled.
+(define (with-nonguix-substitutes config)
+  (guix-configuration
+   (inherit config)
+   (substitute-urls (append (guix-configuration-substitute-urls config)
+                            '("https://substitutes.nonguix.org")))
+   (authorized-keys (cons (local-file (string-append here "/my/nonguix.pub"))
+                          (guix-configuration-authorized-keys config)))))
 
 (define disks (load-disks (string-append here "/disk.scm")))
 
@@ -89,6 +106,9 @@
   (timezone (host-ref 'timezone "Etc/UTC"))
   (locale (host-ref 'locale "en_US.utf8"))
   (keyboard-layout keyboard)
+  (kernel (if libre? linux-libre linux))
+  (initrd (if libre? base-initrd microcode-initrd))
+  (firmware (if libre? %base-firmware (list linux-firmware)))
   (kernel-arguments
    (append (if serial-console? '("console=tty0" "console=ttyS0,115200") '())
            %default-kernel-arguments))
@@ -139,4 +159,6 @@
               `((,user ,(load (string-append here "/home.scm")))))
      first-boot-passwords)
     (modify-services %desktop-services
-      (delete gdm-service-type)))))
+      (delete gdm-service-type)
+      (guix-service-type config => (if libre? config
+                                       (with-nonguix-substitutes config)))))))
