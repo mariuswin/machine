@@ -136,6 +136,24 @@ in without a password (`--autologin`) and puts a console on the serial port
 7. page, in its own repository.
 8. Mail. 9. Music.
 
+Also to do, outside that order:
+
+- **An installation image of our own**, made with `guix system image`,
+  carrying the system's whole store closure: Hubert, helix-runtime, Gliver
+  and the rest, already built. It would also carry Guix at the revision in
+  `channels.scm`. `install.sh` then copies from the stick instead of
+  downloading, building Hubert (about 10 min) and helix-runtime (about
+  3.5 min), and running `guix time-machine`. The goal is an install in
+  under 10 minutes. Later perhaps a substitute server of our own
+  (`guix publish`) for updates.
+- **Wi-Fi firmware**: the Guix kernel (linux-libre) has none for Intel
+  Wi-Fi (e.g. AC 9560), so such a laptop has no network. That needs the
+  nonguix kernel and firmware, as an option in `host.scm`.
+- **Disks that move between computers** (USB SSDs): GRUB at the
+  removable-media path `EFI/BOOT/BOOTX64.EFI` as well
+  (`grub-efi-removable-bootloader`), so any PC's firmware finds it.
+  The first real install, done from a VM, copied it there by hand.
+
 ## License
 
 GPL-3.0-or-later, like Gliver, whose package definition is copied here.
