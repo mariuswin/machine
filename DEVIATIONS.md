@@ -87,6 +87,10 @@ Where the machine differs from the spec, and choices the spec leaves open.
       windows, in ink and paper colours.
     - Splits belong to Gliver; Hubert has none.
     - At login Gliver opens one Hubert window on the home folder (dired).
+      The screen is never empty: a new split opens Hubert in its half, a
+      container whose last window closed goes, and when the last window
+      closes Hubert opens again. Super+Return opens Hubert, Super+Shift+Return
+      foot; programs start from Hubert (Alt+O A).
     - Later: one table of text-editing keys in `my/settings.scm`, from which
       `~/.inputrc` (Bash and Gash in foot) is generated, so every text
       field edits like Hubert.

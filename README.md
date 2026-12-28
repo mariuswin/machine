@@ -46,8 +46,10 @@ and asks once more before erasing it. Then it:
 This downloads a few gigabytes and takes 30 to 90 minutes. Reboot, type the
 disk passphrase (GRUB asks, then the system), log in, and River with Gliver
 starts with one Hubert window on the home folder. Super+Return opens
-another Hubert window, Super+Shift+Return a terminal (foot), Super+O the
-launcher, and Super+Space h ? lists Gliver's keys. The root account is locked; the user
+another Hubert window, Super+V and Super+S split the screen (the new half
+opens Hubert), Super+Shift+Return a terminal (foot), Alt+O A in Hubert
+starts a program, and Super+Space h ? lists Gliver's keys. The screen is
+never empty: when the last window closes, Hubert opens again. The root account is locked; the user
 may use `sudo`.
 
 Every question has an option (`sh install.sh --help`), for example:

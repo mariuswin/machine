@@ -272,7 +272,7 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "b43ea94881acf1e7de65bac22ce1b73b390b5a98")
+  (let ((commit "e53a88100bf3acf6d60fab28dfa293b0bce3cee0")
         (revision "0"))
     (package
       (name "hubert")
@@ -285,7 +285,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "041phl8jhphlf1a0jsaxz8q6y1ygnvak02n5ldcrm1isapx01wk4"))))
+          (base32 "1d38jd9rqpi9cvwvi87gvi7n99yh1rrsyvg1kr9ag3x1zvfcw3y4"))))
       (build-system cargo-build-system)
       (arguments
        (list

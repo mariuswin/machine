@@ -5,6 +5,8 @@
 ;;; instead of a bar of Gliver's: the one departure from the flavour,
 ;;; which otherwise has a running head and no status line.
 
+(use-modules (ice-9 rdelim))
+
 (set-option! 'flavour 'paper)
 (set-option! 'status-style 'bar)
 

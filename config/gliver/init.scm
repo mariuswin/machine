@@ -37,11 +37,32 @@
 (keybindings-gliver-install-default!)
 
 ;; Hubert is the machine's terminal (its shell buffer): s-Return opens a
-;; Hubert window in the focused container (a new tab there, or the empty
-;; half of a fresh split); s-S-Return opens foot for full-screen programs.
+;; Hubert window in the focused container (a new tab there);
+;; s-S-Return opens foot for full-screen programs. Programs start from
+;; Hubert (Alt+O A).
+(define (hubert-window)
+  "Open a Hubert window on the home folder, in the focused container."
+  (command-run-by-name 'exec "hubert ~"))
+
 (define-keys *top-map*
-  "s-Return"   (lambda () (command-run-by-name 'exec "hubert"))
+  "s-Return"   hubert-window
   "s-S-Return" 'terminal-spawn)
+
+;; Never an empty screen: a new split gets a Hubert window at once; when a
+;; container's last window closes, the container goes (its neighbour
+;; takes the space), and when the screen's last window closes, a new
+;; Hubert window opens. (Named procedures, so reloading this file does not
+;; add them twice.)
+(set! *container-focus-new?* #t)
+(define (paper-split-filled container new-container)
+  (hubert-window))
+(define (paper-window-closed window container workspace)
+  (when (and container workspace (null? (container-windows container)))
+    (if (> (length (workspace-containers workspace)) 1)
+        (container-remove! container)
+        (hubert-window))))
+(gliver-hook-add! *container-split-hook* 'paper-split-filled)
+(gliver-hook-add! *window-destroyed-hook* 'paper-window-closed)
 
 ;; Paper: a white screen, windows edge to edge, a black hairline between.
 (set! *wallpaper* "#000000")
