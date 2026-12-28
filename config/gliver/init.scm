@@ -61,8 +61,7 @@
 (gleui-install-all!)
 (which-key-enable!)
 
-;; One Hubert window on the home folder at login (not again when Gliver is
-;; restarted and Hubert is still running).
-(gliver-hook-add! *startup-hook*
-  (lambda ()
-    (command-run-by-name 'exec "pgrep -x .hubert-real >/dev/null || hubert ~")))
+;; One Hubert window on the home folder at login; not again when Gliver is
+;; restarted or this file reloaded while Hubert runs. (Gliver's startup hook
+;; runs before this file is loaded, so this runs at load.)
+(command-run-by-name 'exec "pgrep -x .hubert-real >/dev/null || hubert ~")
