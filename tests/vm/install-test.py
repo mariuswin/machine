@@ -386,11 +386,16 @@ def boot(args, workdir, disk, firmware):
               "(page /tmp/page-test.html >/tmp/page-test.log 2>&1 &) && "
               "for i in $(seq 60); do grep -q 'VM test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
               "grep -q '(title . \"VM test\")' ~/history.scm", 150)
+        check("Hubert opens at login",
+              "for i in $(seq 60); do pgrep -u $USER -x .hubert-real && break; sleep 2; done", 150)
         time.sleep(5)
         screenshot(vm, workdir, "desktop")
-        # Gliver's default key for a terminal: Super+Return.
         vm.qmp.keys("meta_l", "ret")
-        check("Super+Return opens foot",
+        check("Super+Return opens a second Hubert window",
+              "for i in $(seq 30); do [ $(pgrep -c -u $USER -x .hubert-real) -ge 2 ] && break; sleep 2; done; "
+              "[ $(pgrep -c -u $USER -x .hubert-real) -ge 2 ]", 90)
+        vm.qmp.keys("meta_l", "shift", "ret")
+        check("Super+Shift+Return opens foot",
               "for i in $(seq 30); do pgrep -u $USER -x foot && break; sleep 2; done", 90)
         time.sleep(3)
         screenshot(vm, workdir, "terminal")

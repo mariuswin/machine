@@ -45,8 +45,9 @@ and asks once more before erasing it. Then it:
 
 This downloads a few gigabytes and takes 30 to 90 minutes. Reboot, type the
 disk passphrase (GRUB asks, then the system), log in, and River with Gliver
-starts. Super+Return opens a terminal, Super+Space the launcher, and
-Super+Space h ? lists Gliver's keys. The root account is locked; the user
+starts with one Hubert window on the home folder. Super+Return opens
+another Hubert window, Super+Shift+Return a terminal (foot), Super+O the
+launcher, and Super+Space h ? lists Gliver's keys. The root account is locked; the user
 may use `sudo`.
 
 Every question has an option (`sh install.sh --help`), for example:
@@ -112,7 +113,8 @@ option. Then it boots the installed disk, answers the two passphrase
 prompts, logs in on the serial console and checks: btrfs on LUKS, the
 password set and the file gone, root locked, `sudo`, greetd, the home,
 `(my settings)` and the fonts, River and Gliver running, Gliver's log,
-Super+Return opening foot, and Gliver coming back after it is killed.
+Hubert opening at login, Super+Return opening another Hubert window,
+Super+Shift+Return opening foot, and Gliver coming back after it is killed.
 Screenshots and serial transcripts go to `~/.cache/machine-vm/`. Needs Nix,
 KVM, network access and about an hour; the installation image (1.2 GB) is
 shared with parti's tests in `~/.cache/parti-vm/`. The test logs the user

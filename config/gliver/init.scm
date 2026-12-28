@@ -36,6 +36,13 @@
 (keybindings-clear!)
 (keybindings-gliver-install-default!)
 
+;; Hubert is the machine's terminal (its shell buffer): s-Return opens a
+;; Hubert window in the focused container (a new tab there, or the empty
+;; half of a fresh split); s-S-Return opens foot for full-screen programs.
+(define-keys *top-map*
+  "s-Return"   (lambda () (command-run-by-name 'exec "hubert"))
+  "s-S-Return" 'terminal-spawn)
+
 ;; Paper: a white screen, windows edge to edge, a black hairline between.
 (set! *wallpaper* "#000000")
 (set! *container-outer-gap* 0)

@@ -272,7 +272,7 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "54292f3ff273a37e5d5e96158bab8a761d313f48")
+  (let ((commit "b43ea94881acf1e7de65bac22ce1b73b390b5a98")
         (revision "0"))
     (package
       (name "hubert")
@@ -285,7 +285,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1dfa06q5xvvi8z3sinkwb0m7xxy79bmwjjhngyizlnj6g27j2dxf"))))
+          (base32 "041phl8jhphlf1a0jsaxz8q6y1ygnvak02n5ldcrm1isapx01wk4"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -308,6 +308,20 @@ highlighting.")
                 (let ((bin (string-append #$output "/bin/hubert")))
                   (install-file "target/release/hubert"
                                 (string-append #$output "/bin"))
+                  ;; For Gliver's launcher (s-o).
+                  (mkdir-p (string-append #$output "/share/applications"))
+                  (with-output-to-file
+                      (string-append #$output "/share/applications/hubert.desktop")
+                    (lambda ()
+                      (display "[Desktop Entry]
+Type=Application
+Name=Hubert
+Comment=Edit text, browse folders, run the shell
+Exec=hubert %f
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;inode/directory;
+")))
                   (wrap-program bin
                     ;; GPUI loads these with dlopen.
                     `("LD_LIBRARY_PATH" prefix
