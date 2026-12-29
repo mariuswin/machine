@@ -3,7 +3,7 @@
 # Install this machine on an empty disk, from the Guix System installation
 # image (https://guix.gnu.org/download/). As root, with a network:
 #
-#   curl -fsSL https://raw.githubusercontent.com/mariuswin/machine/main/install.sh -o install.sh
+#   curl -fsSL https://raw.githubusercontent.com/mariuswin/schemium/main/install.sh -o install.sh
 #   sh install.sh
 #
 # It asks for the disk, the user and the passwords, then:
@@ -35,7 +35,7 @@
 #   --autologin         log the user in without a password (for tests)
 set -eu
 
-repo_url=https://github.com/mariuswin/machine
+repo_url=https://github.com/mariuswin/schemium
 parti_url=https://github.com/mariuswin/parti
 
 disk='' user='' full_name='' host='' timezone='' keyboard='' locale=en_US.utf8

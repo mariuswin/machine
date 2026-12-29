@@ -34,7 +34,7 @@ Boot the [Guix System installation image](https://guix.gnu.org/download/)
 network, and as root:
 
 ```sh
-guix shell curl nss-certs -- curl -fsSLO https://raw.githubusercontent.com/mariuswin/machine/main/install.sh
+guix shell curl nss-certs -- curl -fsSLO https://raw.githubusercontent.com/mariuswin/schemium/main/install.sh
 sh install.sh
 ```
 
