@@ -409,10 +409,14 @@ def boot(args, workdir, disk, firmware):
               "for i in $(seq 60); do pgrep -u $USER -x .hubert-real && break; sleep 2; done", 150)
         time.sleep(5)
         screenshot(vm, workdir, "desktop")
+        # Hubert keeps one process for all its windows, so count Gliver's
+        # windows rather than Hubert processes.
+        windows = "$(grep -c 'Adding window' ~/.local/state/gliver/gliver.log)"
+        sh.run(f"echo {windows} > /tmp/windows-before", check=False)
         vm.qmp.keys("meta_l", "ret")
         check("Super+Return opens a second Hubert window",
-              "for i in $(seq 30); do [ $(pgrep -c -u $USER -x .hubert-real) -ge 2 ] && break; sleep 2; done; "
-              "[ $(pgrep -c -u $USER -x .hubert-real) -ge 2 ]", 90)
+              f"for i in $(seq 30); do [ {windows} -gt $(cat /tmp/windows-before) ] && break; sleep 2; done; "
+              f"[ {windows} -gt $(cat /tmp/windows-before) ] && test $(pgrep -c -u $USER -x .hubert-real) -eq 1", 90)
         vm.qmp.keys("meta_l", "shift", "ret")
         check("Super+Shift+Return opens foot",
               "for i in $(seq 30); do pgrep -u $USER -x foot && break; sleep 2; done", 90)
