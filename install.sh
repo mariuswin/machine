@@ -248,10 +248,10 @@ if [ "$libre" = no ]; then
   guix archive --authorize < my/nonguix.pub
   substitutes="--substitute-urls=https://bordeaux.guix.gnu.org https://ci.guix.gnu.org https://substitutes.nonguix.org"
 fi
-# A download that stalls is given up after ten minutes (not the daemon's
+# A download that stalls is given up after half an hour (not the daemon's
 # hour), and then built from source (--fallback) instead of failing.
 guix time-machine -C channels.scm -- \
-  system init --fallback --max-silent-time=600 ${substitutes:+"$substitutes"} \
+  system init --fallback --max-silent-time=1800 ${substitutes:+"$substitutes"} \
   -L /mnt/etc/machine system.scm /mnt
 
 if [ -f "$work/luks.key" ]; then
