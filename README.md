@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/a-tile/schemium-tile-dark.svg">
+  <img src="logo/a-tile/schemium-tile-light.svg" alt="Schemium: element tile with the symbol Scm, number 75, mass 349" width="120">
+</picture>
+
 # schemium
 
 A Guile desktop where everything is a file: one repository that builds a
