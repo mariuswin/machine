@@ -118,6 +118,10 @@ arrangement is lost (a known limit). Gliver reads
 `~/.config/gliver/init.scm`, which imports `(my settings)` and falls back to
 its own defaults if that fails.
 
+On another Linux desktop with Nix (Hyprland, for example) the session runs
+as one window: `nix run .#nested` from this checkout, with Hubert built in
+`~/Sync/Code/hubert`. See [DESIGN.md](DESIGN.md#nested-on-another-desktop).
+
 The passwords typed during installation are hashed on the installer and set
 at the first boot from a root-only file that is then deleted; they never
 enter the store. The first boot also locks root.

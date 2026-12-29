@@ -96,6 +96,23 @@
 (which-key-enable!)
 
 ;; One Hubert window on the home folder at login; not again when Gliver is
-;; restarted or this file reloaded while Hubert runs. (Gliver's startup hook
-;; runs before this file is loaded, so this runs at load.)
-(command-run-by-name 'exec "pgrep -x .hubert-real >/dev/null || hubert ~")
+;; restarted or this file reloaded while Hubert runs on this display.
+;; Hubert listens on a socket per display; a Hubert on another display (as
+;; when this session runs nested) does not count, nor a socket left by one
+;; that died. (Gliver's startup hook runs before this file is loaded, so
+;; this runs at load.)
+(define (hubert-running?)
+  (let ((runtime (getenv "XDG_RUNTIME_DIR"))
+        (display (getenv "WAYLAND_DISPLAY")))
+    (and runtime display
+         (false-if-exception
+          (let ((s (socket PF_UNIX SOCK_STREAM 0)))
+            (dynamic-wind
+              (const #f)
+              (lambda ()
+                (connect s AF_UNIX
+                         (string-append runtime "/hubert-" display ".sock"))
+                #t)
+              (lambda () (close-port s))))))))
+(unless (hubert-running?)
+  (hubert-window))

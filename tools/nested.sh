@@ -1,0 +1,79 @@
+# schemium-nested: River as a window in the running Wayland desktop,
+# Gliver arranging the windows in it with config/gliver/init.scm, Hubert
+# (and page) from their checkouts. Built by flake.nix: `nix run .#nested`.
+#
+# Environment:
+#   SCHEMIUM_DIR  this repository (default: ~/Sync/Code/schemium, else the
+#                 copy in the store); config/gliver/init.scm and (my settings)
+#                 are read from here, so s-S-r reloads your edits
+#   HUBERT_DIR    Hubert's checkout, built with `cargo build --release`
+#                 (default: ~/Sync/Code/hubert)
+#   PAGE_DIR      page's checkout (default: ~/Sync/Code/page)
+#
+# The session shares the outer desktop's D-Bus (portals, notifications),
+# but Gliver's start may not export its WAYLAND_DISPLAY there: see the
+# stand-in below. Hubert keeps one process per display, so Hubert windows
+# started here stay here.
+
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  echo "schemium-nested: no WAYLAND_DISPLAY; start it from a Wayland desktop" >&2
+  exit 1
+fi
+
+code="$HOME/Sync/Code"
+schemium="${SCHEMIUM_DIR:-$code/schemium}"
+[ -f "$schemium/config/gliver/init.scm" ] || schemium="$SCHEMIUM_STORE"
+hubert_dir="${HUBERT_DIR:-$code/hubert}"
+page_dir="${PAGE_DIR:-$code/page}"
+
+bin="${XDG_RUNTIME_DIR:-/tmp}/schemium-nested/bin"
+mkdir -p "$bin"
+
+# Gliver exports its environment with this program and, when that works,
+# restarts the outer session's portals with systemctl --user. A failing
+# stand-in keeps both inside.
+cat > "$bin/dbus-update-activation-environment" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+
+# Hubert's binary needs the libraries of its dev shell (GPUI dlopens
+# Vulkan, Wayland, xkb) and helix's grammars. Asked once per session; every
+# window then starts at once.
+rm -f "$bin/hubert"
+if [ -x "$hubert_dir/target/release/hubert" ]; then
+  echo "schemium-nested: reading Hubert's dev shell ..." >&2
+  # shellcheck disable=SC2016 # expanded inside the dev shell
+  env_lines=$(nix develop "$hubert_dir" -c sh -c \
+    'printf "%s\n%s\n" "$LD_LIBRARY_PATH" "$HELIX_RUNTIME"')
+  ld_path=$(printf '%s\n' "$env_lines" | sed -n 1p)
+  helix=$(printf '%s\n' "$env_lines" | sed -n 2p)
+  cat > "$bin/hubert" <<EOF
+#!/bin/sh
+LD_LIBRARY_PATH='$ld_path' HELIX_RUNTIME='$helix' exec '$hubert_dir/target/release/hubert' "\$@"
+EOF
+  chmod +x "$bin/hubert"
+else
+  echo "schemium-nested: no $hubert_dir/target/release/hubert;" \
+       "build it with: cd $hubert_dir && nix develop -c cargo build --release" >&2
+fi
+
+rm -f "$bin/page"
+if [ -x "$page_dir/bin/page" ]; then
+  cat > "$bin/page" <<EOF
+#!/bin/sh
+exec nix develop '$page_dir' -c '$page_dir/bin/page' "\$@"
+EOF
+  chmod +x "$bin/page"
+fi
+
+chmod +x "$bin/dbus-update-activation-environment"
+export PATH="$bin:$PATH"
+# (my settings) from the repository, for fonts and colours.
+export GUILE_LOAD_PATH="$schemium${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
+config="$schemium/config/gliver/init.scm"
+
+echo "schemium-nested: Gliver with $config" >&2
+# River runs its init command with sh and stays when it ends; ending River
+# after Gliver closes the window when Gliver quits or crashes.
+exec river -c "gliver --config '$config'; kill \"\$PPID\""

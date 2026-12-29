@@ -190,6 +190,32 @@ also runs xdg-desktop-portal with its wlr backend (Hubert's file dialogs,
 screen sharing) and swaylock through the screen-locker service, because
 Gliver has no locker.
 
+### Nested on another desktop
+
+On a machine with Nix instead of Guix, `nix run .#nested` (`flake.nix`,
+`tools/nested.sh`) opens the session as one window of the running Wayland
+desktop. River runs as a window, Gliver arranges the windows inside it with
+`config/gliver/init.scm`, and Hubert and page run from their checkouts
+(`~/Sync/Code/hubert`, built with `cargo build --release`, and
+`~/Sync/Code/page`). Hubert uses this instead of tabs and splits of its
+own.
+
+- The flake builds Gliver from the same commit as `my/packages.scm`, with
+  River and Guile-Cairo from nixpkgs.
+- `config/gliver/init.scm` and `(my settings)` are read from the checkout,
+  so Super+Shift+R reloads edits.
+- The session shares the outer desktop's D-Bus. Gliver's start would export
+  its WAYLAND_DISPLAY to D-Bus and systemd and restart the portals; a
+  failing stand-in for `dbus-update-activation-environment` stops that, so
+  the outer desktop keeps its environment.
+- Hubert keeps one process per display (a socket named after it), so a
+  Hubert on the outer desktop and one in the nested session do not mix.
+  The login check in `init.scm` connects to that socket instead of looking
+  for a process.
+- River ends when Gliver ends, which closes the window.
+- The outer desktop sees Super first. In Hyprland, a submap with only a
+  key to leave it passes every other key to the nested session.
+
 ## Windows, tabs and splits
 
 A tab is a window stacked with others in one Gliver container. Pages, files
