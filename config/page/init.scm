@@ -8,7 +8,7 @@
 ;;; This file runs in a module that sees (page config) and (page browser).
 ;;; An error here is shown in the first window and page starts anyway.
 
-;; The spec's keys (page's defaults, written out so they are easy to move).
+;; page's default keys, written out so they are easy to move.
 (bind! page-map "Ctrl+KeyD" 'mark-page)
 (bind! page-map "Ctrl+KeyL" 'go-to)
 

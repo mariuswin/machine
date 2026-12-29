@@ -8,11 +8,11 @@
 A Guile desktop where everything is a file: one repository that builds a
 whole computer with [GNU Guix](https://guix.gnu.org), runs
 [River](https://codeberg.org/river/river) with the
-[Gliver](https://codeberg.org/ebeem/gliver) window manager, and will carry
-[Hubert](https://github.com/mariuswin/hubert) (editor, folders, shell),
-page (a small browser) and kinds (one search over notes, mail, music,
-bookmarks and passwords). The design is in [SPEC.md](SPEC.md); where the
-machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
+[Gliver](https://codeberg.org/ebeem/gliver) window manager, and carries
+[Hubert](https://github.com/mariuswin/hubert) (editor and folders, later
+the shell) and [page](https://github.com/mariuswin/page) (the browser);
+kinds (one search over notes, mail, music, bookmarks and passwords) come
+next. How it is built is in [DESIGN.md](DESIGN.md).
 
 > **Experimental.** The installer erases the disk you give it. Try it in a
 > virtual machine first (see [Testing](#testing)).
@@ -114,7 +114,7 @@ greetd shows a login prompt on virtual terminal 7. After login it starts a
 login shell (so Guix Home's environment is set), a D-Bus session bus, and
 `river -c gliver-loop`. The loop runs Gliver and starts it again if it
 crashes, for as long as River runs: windows stay open and only their
-arrangement is lost (the spec's known limit). Gliver reads
+arrangement is lost (a known limit). Gliver reads
 `~/.config/gliver/init.scm`, which imports `(my settings)` and falls back to
 its own defaults if that fails.
 
@@ -143,37 +143,11 @@ shared with parti's tests in `~/.cache/parti-vm/`. The test logs the user
 in without a password (`--autologin`) and puts a console on the serial port
 (`--serial-console`); a normal install does neither.
 
-## Next steps (the spec's build order)
+## Next steps
 
-1. Guix machine with River, Gliver, terminal and browser: **done**, needs a
-   week of real use.
-2. Hubert on Guile: done in Hubert's repository (December 2026), and
-   packaged here (Rust 1.100 from `my/rust.scm`).
-3. Hubert with many windows.
-4. The shell buffer.
-5. Kinds and q (`sys/kinds.scm`) with files, notes and bookmarks.
-6. Passwords (passage).
-7. page, in [its own repository](https://github.com/mariuswin/page):
-   installed and the default browser (history in `~/history.scm`,
-   bookmarks in `~/marks`, downloads in `~/downloads`, logins filled from
-   `~/pass`); done when it has been the browser for a week and a
-   look-alike host is refused.
-8. Mail. 9. Music.
-
-Also to do, outside that order:
-
-- **An installation image of our own**, made with `guix system image`,
-  carrying the system's whole store closure: Hubert, helix-runtime, Gliver
-  and the rest, already built. It would also carry Guix at the revision in
-  `channels.scm`. `install.sh` then copies from the stick instead of
-  downloading, building Hubert (about 10 min) and helix-runtime (about
-  3.5 min), and running `guix time-machine`. The goal is an install in
-  under 10 minutes. Later perhaps a substitute server of our own
-  (`guix publish`) for updates.
-- **Disks that move between computers** (USB SSDs): GRUB at the
-  removable-media path `EFI/BOOT/BOOTX64.EFI` as well
-  (`grub-efi-removable-bootloader`), so any PC's firmware finds it.
-  The first real install, done from a VM, copied it there by hand.
+The build order, with what is done and what is open, is in
+[DESIGN.md](DESIGN.md#build-order): next are Hubert with many windows, the
+shell buffer, kinds and q, and a week of real use for the machine and page.
 
 ## License
 

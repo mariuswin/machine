@@ -70,5 +70,5 @@
                    '(("GUILE_LOAD_PATH" . "$HOME/.config/machine:$GUILE_LOAD_PATH")
                      ;; Programs that do not ask xdg-open.
                      ("BROWSER" . "page")
-                     ;; passage's store (the spec's ~/pass), for page's fill-login.
+                     ;; passage's store (~/pass), for page's fill-login.
                      ("PASSAGE_DIR" . "$HOME/pass"))))))

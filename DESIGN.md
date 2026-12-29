@@ -1,0 +1,629 @@
+# Schemium: design
+
+A Guile desktop where everything is a file. This document describes the
+machine as it is and, marked as such, what is still to come. It is kept up
+to date with the code; how it got here is in the git history.
+
+## Summary
+
+The whole machine is configured in Guile, and its parts share one settings
+module. Mail, notes, music, bookmarks and passwords are ordinary files. Each
+is a kind: something you can search, open, delete and rename the same way
+everywhere.
+
+- Guix builds and configures the machine, from this one repository.
+- Gliver is the only program that splits, stacks or tabs, and it has its own
+  commands for moving between windows.
+- Hubert edits text, shows folders and lists, and will hold the shell.
+- The shell will run Bash commands inside a Hubert buffer, as eshell does in
+  Emacs. Replacing Bash with Gash is a goal for later.
+- page is the browser: one window per page, no tabs, and its history in a
+  plain file.
+- Passwords are age-encrypted files with searchable, non-secret records
+  beside them.
+
+Browser history is the only activity that is logged. Windows, commands and
+processes are not turned into files.
+
+Rust (Hubert's view), Zig (River) and C++ (WebKit) sit below Guile as
+engines. sys and q are working names.
+
+## Rules
+
+1. One owner per job. Only Gliver arranges windows. Only kinds define how
+   things are searched and acted on.
+2. Use the format that already exists. Mail stays mail files, music stays
+   audio files, a desktop entry stays a `.desktop` file. Add a small Guile
+   record only where no format fits.
+3. Records are data. Programs parse them with `read` and never `eval` them.
+4. Secrets are never plain files and never appear in search results.
+5. Plain tools keep working. `ls`, `grep`, `cp` and `git` must be useful on
+   every folder.
+6. Any part may crash alone. Losing Gliver, Hubert or page must not end the
+   session.
+7. No forks to begin with. Use Gliver as released, and patch only when
+   something needed is impossible.
+
+## How the parts connect
+
+Window handling and searching your things are separate on purpose. Gliver
+knows about windows, kinds know about files, and neither needs the other.
+Programs share fonts, colours and keys through `(my settings)`, and each
+starts with its own defaults when that module fails to load.
+
+## The machine
+
+### Installing
+
+`install.sh` runs on the official Guix installation image (1.5.0 or
+later). It partitions with [parti](https://github.com/mariuswin/parti): an
+EFI system partition (or a BIOS boot partition) and a LUKS2 volume holding
+btrfs with the subvolumes `@root` and `@home`. parti is a Guix channel, so
+`system.scm` loads the disk description through `(parti guix)` and
+`disk.scm` is the only description of the disks. There is no swap: swap
+outside the encrypted volume would leak memory to disk.
+
+The installation image's River is too old for Gliver (0.3.12; Gliver needs
+0.4 or later), so the installer builds the system with the Guix revision
+pinned in `channels.scm` (River 0.5.1), through `guix time-machine`.
+
+The passwords typed during installation are hashed on the installer and
+written to a root-only file, `/etc/machine-passwords`, that the first boot
+reads with `chpasswd -e` and deletes, so they never enter the
+world-readable store. The first boot also locks root; the user is in
+`wheel` and uses `sudo`.
+
+### The repository
+
+The repository lives in `/etc/machine`, owned by root, and is rebuilt with
+`sudo /etc/machine/bin/machine reconfigure` (system and home in one go).
+It doubles as a Guix channel (`.guix-channel`), so another configuration
+can use `(my packages)`.
+
+```
+schemium/
+├── channels.scm           pinned Guix, parti and nonguix
+├── system.scm             kernel, disks, users, greetd, services
+├── home.scm               packages, services, config files (Guix Home)
+├── install.sh             the installer
+├── bin/machine            reconfigure, build, update, rollback
+├── my/
+│   ├── settings.scm       fonts, colours, terminal, keyboard
+│   ├── packages.scm       gliver, page, hubert
+│   ├── rust.scm           Rust 1.99 and 1.100 for Hubert
+│   ├── rust-crates.scm    Hubert's crates (generated)
+│   ├── helix-grammars.scm tree-sitter grammars (generated)
+│   └── nonguix.pub        nonguix's substitute key
+├── config/
+│   ├── gliver/init.scm
+│   ├── hubert/init.scm
+│   └── page/init.scm
+├── tools/                 the generators
+├── tests/vm/              the install test in QEMU
+└── host.scm, disk.scm     this machine only, written by install.sh
+```
+
+Planned: `sys/kinds.scm` (search, actions, the built-in kinds) and the sys
+package; the configuration of mbsync, msmtp and notmuch, generated from
+Guile because those programs have their own formats.
+
+`host.scm` holds what differs between machines: host name, user, time
+zone, locale, keyboard, and `(libre . #t)` to opt out of nonfree firmware.
+It is data, read with `read` by `system.scm` and by `(my settings)`
+through `host-ref`; `install.sh` writes it with Guile's `write`.
+
+### Kernel and firmware
+
+The machine runs the standard Linux kernel, `linux-firmware` and CPU
+microcode from [nonguix](https://gitlab.com/nonguix/nonguix), with
+nonguix's substitute server and key so the kernel is not compiled. Guix's
+free kernel lacks firmware for common hardware (the test PC's Intel AC 9560
+Wi-Fi has none in linux-libre). `install.sh --libre` or `(libre . #t)` in
+`host.scm` gives linux-libre and no firmware blobs.
+
+### Shared settings
+
+`my/settings.scm` is imported by every Guile program, so a font or colour
+is set once:
+
+```scheme
+(define-module (my settings)
+  #:export (font-text font-code font-ui font-size theme color-paper color-ink
+            keyboard-layouts terminal host-ref))
+
+(define font-text "Libertinus Serif")
+(define font-code "Cascadia Code")
+(define font-ui "Iosevka")
+(define font-size 11)
+(define theme 'paper-light)
+(define color-paper "#fffff8")
+(define color-ink "#151515")
+(define terminal "foot")
+```
+
+Guix Home puts a copy of it and of `host.scm` in `~/.config/machine` and
+adds that folder to `GUILE_LOAD_PATH`. Programs must start without it:
+they import it with `(false-if-exception (resolve-interface '(my
+settings)))` and fall back to their own defaults. Guix Home also links the
+files in `config/` into `~/.config`.
+
+### Packages
+
+| Package | State | Work |
+|---|---|---|
+| Gliver | Guix pull request open, not merged | Copied into `my/packages.scm` until it lands; wrapped so it finds its own modules and Guile-Cairo's, built with `guile-3.0` |
+| Hubert | Pinned to a commit in `my/packages.scm` | Rust dependencies (`my/rust-crates.scm`), Rust 1.100 (`my/rust.scm`), tree-sitter grammars (`my/helix-grammars.scm`) |
+| page | Pinned to a commit in `my/packages.scm` | Copied from `guix.scm` in page's repository |
+| sys | Not yet | A small Guile package |
+| foot, pass-age, xdg-utils, WebKitGTK, G-Golf, isync, notmuch | In Guix | None |
+
+Use one Guile version for everything (`guile-3.0`). Compiled `.go` files
+are tied to it, and mixing versions causes slow recompiling or load
+errors.
+
+Hubert's build needs more than Guix gives:
+
+- GPUI needs Rust 1.100 and the pinned Guix stops at 1.98, so
+  `my/rust.scm` builds 1.99 and 1.100 the way Guix chains its Rusts.
+  Nothing serves them as substitutes: the first build compiles both (about
+  two hours on 10 cores). Drop the module once Guix has 1.100.
+- helix-core comes from Guix's helix source (the same 25.07.1 tag),
+  packaged as crates by `rust-helix`.
+- Guix's helix builds no tree-sitter grammars (helix fetches them at build
+  time, which Guix's sandbox does not allow). `helix-runtime` builds all
+  247 grammars of helix's `languages.toml`, locked in
+  `my/helix-grammars.scm` (the hashes equal nixpkgs' `grammars.json`), next
+  to helix's queries.
+- The package runs no tests: Hubert's GUI tests need a compositor.
+- Updating Hubert: new commit and hash in `my/packages.scm`, then
+  `python3 tools/gen-crates.py <hubert>/Cargo.lock my/rust-crates.scm`;
+  when Hubert moves to a new helix, also
+  `python3 tools/gen-grammars.py <helix>/languages.toml my/helix-grammars.scm`.
+
+### The session
+
+greetd shows a text login prompt (agreety) on virtual terminal 7 and then
+runs `dbus-run-session river -c gliver-loop` inside a login shell, so Guix
+Home's environment is set. `gliver-loop`, a small Guile program in
+`system.scm`, starts Gliver again while River's socket exists. The system
+also runs xdg-desktop-portal with its wlr backend (Hubert's file dialogs,
+screen sharing) and swaylock through the screen-locker service, because
+Gliver has no locker.
+
+## Windows, tabs and splits
+
+A tab is a window stacked with others in one Gliver container. Pages, files
+and shells can share a stack, and the same keys move between all of them.
+
+Gliver has splits and per-container window stacks, and draws tabs itself.
+Moving between windows is a Gliver command, separate from q and from kinds:
+next and previous window in the stack, focus the split to the left, right,
+above or below, split, and move a window to another split or stack.
+Planned: search open windows by title and jump to one (in Gliver's init.scm
+if Gliver has no title search).
+
+New windows open in the focused stack. Hubert and page only open windows.
+They never ask for a position, so no messages between programs are needed.
+
+The paper look covers the whole screen (`config/gliver/init.scm`): no bar,
+no borders, no gaps at the screen edges. Side-by-side windows are parted by
+a one-pixel black line (the black background in a one-pixel gap). Tabs show
+only where windows are stacked, in paper and ink. The clock and the battery
+sit in Hubert's status line.
+
+The screen is never empty. At login Gliver opens one Hubert window on the
+home folder; a new split opens Hubert in its half; a container whose last
+window closed goes, and when the screen's last window closes, Hubert opens
+again.
+
+| Key | Does |
+|---|---|
+| Super+Return | A Hubert window on the home folder |
+| Super+Shift+Return | foot, for full-screen programs |
+| Super+B | A page window with its picker |
+| Super+V, Super+S | Split (the new half opens Hubert) |
+| Super+Space h ? | Gliver's keys |
+
+The rest are Gliver's defaults. Programs start from Hubert (Alt+O A).
+
+Known limit: River keeps the session alive when the window manager
+crashes, but Gliver loses the arrangement on restart. Accept this for now.
+Windows can become a kind later if Gliver turns out to report window
+events. Nothing else in this design depends on it.
+
+## Hubert
+
+Hubert keeps its architecture: Rust draws and handles built-in keys, and
+Scheme runs on its own thread. It embeds Guile (it used Chez Scheme
+before), so it loads the same settings and kinds as the rest of the
+machine, can use Guix's own modules, and can run Gash once that is ready.
+
+- Errors stop in C. Guile's non-local exits must not jump over Rust frames,
+  so the C shim catches everything and returns a result.
+- Rust never holds a Guile object. Values are copied to plain data, so the
+  garbage collector cannot free something Rust still uses.
+- Waiting commands use prompts. pick and read-string suspend through Guile's
+  delimited continuations; the event loop is itself Scheme.
+- Built-in Scheme ships as compiled `.go` files.
+- The public API keeps its names: define-command, bind!, pick, set-option!
+  and the rest.
+
+On this machine Hubert uses its paper flavour (`config/hubert/init.scm`)
+with one change: a status line (clock, battery) instead of the running
+head, because Gliver shows no bar. A `tick` hook moves the clock every ten
+seconds without input.
+
+### Planned: one process, many windows
+
+Today each Super+Return starts another Hubert process.
+
+- Each window shows one view of one buffer. Cursor, selection and scroll
+  position belong to the view; text and undo belong to the buffer.
+- `hubert FILE` hands the file to the running process, which opens a window.
+- To split, open another window on the same buffer. Gliver places it.
+- Several folder views can be open at once.
+- Pickers, completion and dialogs stay inside the window.
+- Ctrl+W closes the view and asks about unsaved changes only when it is the
+  buffer's last one.
+
+### Planned: folders become the general list view
+
+The file browser gains a second source: a search. The result is a read-only
+text buffer with one item per line, where marking, Enter, Delete and F2 run
+the kind's actions.
+
+```scheme
+(define-command (inbox)
+  "Unread mail, newest first."
+  (open-query "mail tag:unread sort:-date"))
+
+(define-command (find-anything)
+  "Search notes, mail, music and bookmarks together."
+  (let ((r (pick "Find" 'items (q->candidates "notes,mail,music,marks"))))
+    (when r (act 'open r))))
+```
+
+Recent files, folders and open buffers stay as they are.
+
+## Shell
+
+*Not built yet.* The shell is a Hubert buffer, like eshell in Emacs. You
+type a line, the output appears as ordinary text, and every editor command
+works on it: search, selection, copying, opening a path under the cursor.
+
+```
+~/projects/hubert $ git status --short
+ M app/src/main.rs
+~/projects/hubert $ (length (q 'notes (field 'tags "guix")))
+14
+~/projects/hubert $ q mail since:1d
+```
+
+- A line that starts with `(` is Guile. Any other line goes to Bash.
+- Output arrives as it is produced. Ctrl+C with no selection stops the
+  command.
+- Several shells can be open, each in its own window.
+
+Hubert owns the prompt, aliases, command history and completion, and sends
+only the finished line to Bash. All of it is set in init.scm:
+
+```scheme
+(set-option! 'shell-prompt (lambda (dir status) (format #f "~a $ " dir)))
+(define-alias "gs" "git status --short")
+(define-shell-command (note title)
+  "Start a new note."
+  (edit-file (string-append "~/notes/" title ".md")))
+```
+
+Each shell buffer keeps one Bash process running, so cd, variables and
+functions last between lines. Guile lines run in a separate Guile process in
+the same folder, where a mistake cannot hurt the editor.
+
+Programs such as htop and vim cannot draw in a text buffer. They get an
+ordinary terminal window (foot, Super+Shift+Return), placed like any other
+window. Programs on a short list open there by themselves:
+
+```scheme
+(set-option! 'full-screen-programs '("htop" "vim" "less"))
+```
+
+Later, Gash instead of Bash: since version 0.3.0 Gash is a language inside
+Guile (`,L sh` switches a Guile prompt to shell syntax), so Hubert could
+load it as a library. It is not ready yet; its README calls it extremely
+limited and slow. To keep the switch cheap, Hubert reaches Bash through one
+small interface: run a line, stream its output, stop it, report the folder
+and exit status. Try Gash behind that interface when a new version appears,
+and switch once it handles a normal week of your commands.
+
+Bash stays the login shell and /bin/sh. The Linux text console with Bash is
+the way in when Hubert is broken.
+
+## Browser: page
+
+page is a small Guile program, in [its own
+repository](https://github.com/mariuswin/page), that puts one WebKitGTK
+view in one window. It uses G-Golf (the Guile bindings for GNOME
+libraries), GTK 4 and WebKitGTK 6.0. Nothing available fitted as it was:
+
+| Option | Guile | One window per page | Problem |
+|---|---|---|---|
+| page | Yes | Yes | We maintain it |
+| Nomad | Yes | No | Removed from Guix in September 2025 |
+| surf | No, C | Yes | Controlled through X11 window properties |
+| qutebrowser | No, Python | With tabs_are_windows | Keeps its own history and bookmarks |
+
+- No browser chrome: no tab bar, address bar, bookmark menu, history page
+  or title bar. The title is in Gliver's tabs.
+- Opening: Super+B, or Ctrl+L in page, shows a picker over bookmarks and
+  history. Text that matches none is a URL or a web search.
+- New windows: Ctrl+click and links that ask for a new tab open a new
+  window, which Gliver puts in the same stack.
+- Back and forward work within a window. The list lives in memory and ends
+  with the window.
+- History is one file, `~/history.scm`. Each page you load adds a line with
+  time, title and URL. You search it and delete from it like any other
+  kind; page has no history view of its own.
+- Bookmark: Ctrl+D writes a file to `~/marks`. Its folders are your
+  bookmark folders.
+- Downloads go to `~/downloads` as ordinary files.
+- page is the default browser: Guix Home's
+  `home-xdg-mime-applications-service-type` writes `~/.config/mimeapps.list`
+  (http, https and HTML to `page.desktop`, which page installs), so
+  `xdg-open`, and Hubert through it, hands links to the running page.
+  `BROWSER=page` covers programs that do not ask xdg-open.
+- One page process runs per profile; `page URL` hands the URL to it.
+
+```scheme
+;; ~/.config/page/init.scm (config/page/init.scm)
+(bind! page-map "Ctrl+KeyD" 'mark-page)
+(bind! page-map "Ctrl+KeyL" 'go-to)
+(site "news.example" #:javascript #f)
+(site "*.bank.example" #:history #f)     ; never record these
+```
+
+Cookies, cache and site storage are databases owned by WebKit, in one folder
+per profile. They persist, so you stay logged in to sites. A command clears
+them for one site or all.
+
+Expect problems with DRM video and some heavy web apps. The open-elsewhere
+command opens the current URL in Chromium inside a Guix container (not yet
+tested on the machine). IceCat stays installed until page has been the
+browser for a week; then it goes from `home.scm`.
+
+Details (keys, record formats, filling logins) are in page's
+[DESIGN.md](https://github.com/mariuswin/page/blob/main/DESIGN.md).
+
+## Kinds
+
+*Not built yet as a shared library.* Hubert's repository has a first q with
+note, file and pass kinds, not yet in the pinned Hubert; the shared
+`(sys kinds)` is still to come.
+
+A kind is a folder plus a few Guile functions: how to list its things, which
+fields they have, and what open, delete and rename do.
+
+| Kind | Folder | Format | Fields to search |
+|---|---|---|---|
+| file | anywhere | any | name, folder, size, changed |
+| note | ~/notes | Markdown or Org | title, tags, changed, text |
+| mail | ~/mail | Maildir, one file per message | from, to, subject, date, tags, text |
+| music | ~/music | audio files | artist, album, title, year |
+| mark | ~/marks | one small .scm file per bookmark | title, url, tags |
+| pass | ~/pass | encrypted .age plus a .scm record | host, user, tags, changed |
+| visit | ~/history.scm | one file, one line per page visit | title, url, time |
+
+Fields are read from the files themselves: a note's first heading, a song's
+tags, a message's headers. Nothing is copied into a second place that could
+go stale.
+
+```scheme
+(define-kind 'note
+  #:source (files "~/notes" "*.md" "*.org")
+  #:fields (lambda (path)
+             `((title . ,(first-heading path))
+               (tags . ,(note-tags path))))
+  #:open   edit-file
+  #:delete trash-file
+  #:rename rename-file)
+```
+
+A bookmark and a visit are one record each, as page writes them:
+
+```scheme
+((kind . mark) (title . "Guile Reference")
+ (url . "https://www.gnu.org/software/guile/manual/") (tags . (guile docs)))
+((kind . visit) (title . "Guile Reference")
+ (url . "https://www.gnu.org/software/guile/manual/") (time . "2026-12-27T14:03:12"))
+```
+
+### Mail
+
+*Planned.* mbsync keeps ~/mail in step with the server and notmuch indexes
+it. The mail kind passes searches to notmuch, because a large mailbox needs
+a real index. Messages open as text in Hubert, new mail is a Hubert buffer,
+and msmtp sends it. HTML-only messages can open in page with remote content
+blocked.
+
+### Music
+
+*Planned.* mpv plays files and is controlled from Guile through its socket.
+Reading tags from thousands of files is slow, so this kind keeps a cache
+that can be deleted at any time.
+
+### Notes
+
+*Planned.* Notes are plain files with links between them. "What links
+here" is a text search for the note's name.
+
+## Search and actions
+
+*Planned.* q searches any kind. It is a Guile library, `(sys kinds)`, with
+a thin command around it, so Hubert's pickers, page and the shell all
+behave the same.
+
+```sh
+q mail from:anna since:7d            # this week's mail from Anna
+q notes tag:guix sort:-changed       # newest Guix notes first
+q music artist:simone -x open        # play them
+q pass changed:<2025-01-01           # passwords older than 2025
+q marks,notes guile                  # two kinds at once
+```
+
+- Words match any field, in any order, as in Hubert's orderless search.
+- `field:value` narrows one field, `!` negates, and `since:` and `before:`
+  take dates or ages.
+- Output is a table for people and one record per line in a pipe.
+- `-x` runs an action on every match and asks first when there is more than
+  one.
+
+The same search in Scheme:
+
+```scheme
+(q 'mail (field 'from "anna") (since "7d") (sort-by 'date >))
+```
+
+| Kind | Open | Delete | Rename |
+|---|---|---|---|
+| file | In Hubert or its app | Trash | Rename |
+| note | In Hubert | Trash | Rename and fix links |
+| mail | In Hubert | Move to the mail trash | Not available |
+| music | Play | Trash | Edit title and artist |
+| mark | In page | Trash | Rename |
+| pass | Fill or copy | Trash after asking | Rename |
+| visit | In page | Remove the line | Not available |
+
+A kind can add its own actions, such as reply and archive for mail or queue
+for music. Until q exists, page's picker reads `~/marks` and
+`~/history.scm` itself.
+
+## Passwords
+
+passage (Guix: pass-age) is installed and `PASSAGE_DIR` is `~/pass`. It
+stores one age-encrypted file per secret in ordinary folders, so it works
+as a kind.
+
+```
+pass/
+├── .age-recipients
+└── github.com/
+    ├── anna.age      the secret, encrypted
+    └── anna.scm      searchable, contains no secret
+```
+
+```scheme
+((kind . pass) (host . "github.com") (user . "anna")
+ (changed . "2026-11-02") (tags . (work)))
+```
+
+`q pass changed:<2025-01-01` then finds old passwords without decrypting
+anything.
+
+### Filling a login
+
+1. You press the fill key in page (Ctrl+Shift+L).
+2. page looks for records whose host equals the page's real host. It never
+   matches on the title or on a parent or look-alike host, and requires
+   HTTPS.
+3. You choose an entry and confirm it. Nothing is filled without a key press.
+4. The secret goes from passage through a pipe into the page. It never
+   touches a file or the clipboard.
+
+*Planned:* for other programs, `sys pass copy` uses the clipboard, clears
+it after 45 seconds, and marks it as sensitive for clipboard managers.
+
+### Unlocking
+
+*Planned.* A YubiKey through age-plugin-yubikey is the recommended setup,
+with a second recipient kept offline as a backup. Without one, protect the
+identity file with a passphrase. A small agent then holds the unlocked
+identity for 15 minutes and drops it when the screen locks. Guile cannot
+reliably wipe memory, so write that agent in Rust or C.
+
+### What is visible
+
+File names and .scm records show which sites you use and under which names.
+Full-disk encryption covers a stolen laptop. If that is not enough, for
+example when syncing to someone else's server, encrypt the names as well and
+give up plain search on them.
+
+*Planned:* Hubert opens .age files from this folder with undo history,
+backups and the recent-files list turned off for that buffer.
+
+## Failure and security
+
+| If this fails | What happens | Recovery |
+|---|---|---|
+| Gliver | Windows stay open, the arrangement is lost | `gliver-loop` restarts it; arrange again by hand |
+| Hubert | Editor (and later shell) windows close | Restart; unsaved text needs a recovery file, which must be added |
+| page | All pages close | Reopen from history |
+| River | The session ends | Log in again |
+| my/settings.scm has an error | Every program is affected | Each falls back to built-in defaults and shows the error; Guix rolls back |
+| A .scm record is damaged | q skips it and names the file | Fix it in Hubert |
+
+Once Hubert holds the shell, a Hubert crash also stops commands running in
+it. Start long jobs as Shepherd services or with setsid.
+
+- Mail subjects, page titles and song tags are written by strangers. Write
+  records with `write`, never by joining strings, and strip control
+  characters before showing them.
+- Web pages have no route to q, the shell or your folders. WebKit's process
+  sandbox stays on.
+- Gliver's REPL socket runs any code it receives. Keep it readable by you
+  only.
+- Run untrusted programs in `guix shell --container` without ~/pass and
+  ~/mail.
+- ~/pass, ~/marks and ~/notes may go in git. Mail and music need an ordinary
+  backup.
+
+## Build order
+
+Each step is useful alone, and the riskiest questions come early.
+
+| Step | Build | Done when | State |
+|---|---|---|---|
+| 1 | Guix machine with River, Gliver, a browser and a terminal | You work in it for a week | Built; the week is open |
+| 2 | Hubert on Guile, one window | Existing tests pass, scrolling meets 120 Hz, start-up within 100 ms of the Chez version | Done, packaged here |
+| 3 | Hubert with many windows | Two windows edit one buffer, arranged by Gliver | Open |
+| 4 | Shell buffer running Bash | You do a week's work in it and open the terminal only for full-screen programs | Open |
+| 5 | Kinds and q, with files, notes and bookmarks | One picker finds all three, and rename works from a list | First q in Hubert's repository |
+| 6 | Password kind, copying to the clipboard | No secret appears in search results or on disk | passage installed |
+| 7 | page with bookmarks, history and password filling | It is your browser for a week, and a look-alike host is refused | Built and the default browser; the week is open |
+| 8 | Mail kind | You read, answer and archive a week of mail in Hubert | Open |
+| 9 | Music kind | You find and play an album without leaving Hubert | Open |
+
+Future goal: move the shell from Bash to Gash when Gash is good enough. No
+step above depends on it.
+
+Also to do, outside that order:
+
+- **An installation image of our own**, made with `guix system image`,
+  carrying the system's whole store closure (Hubert, helix-runtime, Gliver
+  and the rest, already built) and Guix at the revision in `channels.scm`.
+  `install.sh` then copies from the stick instead of downloading, building
+  Hubert (about 10 min) and helix-runtime (about 3.5 min), and running
+  `guix time-machine`. The goal is an install in under 10 minutes. Later
+  perhaps a substitute server of our own (`guix publish`) for updates.
+- **Disks that move between computers** (USB SSDs): GRUB at the
+  removable-media path `EFI/BOOT/BOOTX64.EFI` as well
+  (`grub-efi-removable-bootloader`), so any PC's firmware finds it.
+  The first real install, done from a VM, copied it there by hand.
+- **One table of text-editing keys** in `my/settings.scm`, from which
+  `~/.inputrc` (Bash and Gash in foot) is generated, so every text field
+  edits like Hubert.
+- **Encrypted swap** or a swap file on btrfs.
+
+## Open questions
+
+- [ ] Do you need passkeys? Test WebKitGTK on your important sites.
+- [ ] Can Gliver report window events? Only matters if windows should become
+  a kind.
+
+## Sources
+
+- Gliver README, Codeberg and GitHub mirror
+- Guix pull request for Gliver
+- River: separating the compositor and window manager
+- Gash README, manual page and 0.3.0 release notes
+- Nomad's removal from Guix
+- passage README
+- Hubert README
