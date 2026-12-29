@@ -7,6 +7,7 @@
 (use-modules (gnu home)
              (gnu home services)
              (gnu home services shells)
+             (gnu home services xdg)
              (gnu packages)
              (gnu services)
              (guix gexp)
@@ -26,17 +27,6 @@
               (string-append "[main]\nfont=" font-code ":size=" (number->string font-size)
                              "\ninitial-color-theme=light"
                              "\n\n[colors-light]\nbackground=fbfaf5\nforeground=2b2a27\n")))
-
-(define mimeapps.list
-  ;; page opens web links and HTML files, for xdg-open and everything
-  ;; that uses it.
-  (plain-file "mimeapps.list"
-              (string-append
-               "[Default Applications]\n"
-               (string-concatenate
-                (map (lambda (type) (string-append type "=page.desktop\n"))
-                     '("x-scheme-handler/http" "x-scheme-handler/https"
-                       "text/html" "application/xhtml+xml"))))))
 
 (home-environment
  (packages
@@ -58,13 +48,20 @@
  (services
   (list
    (service home-bash-service-type)
+   ;; ~/.config/mimeapps.list: page opens web links and HTML files, for
+   ;; xdg-open and everything that uses it (page.desktop comes with page).
+   (service home-xdg-mime-applications-service-type
+            (home-xdg-mime-applications-configuration
+             (default
+              (map (lambda (type) (cons type 'page.desktop))
+                   '(x-scheme-handler/http x-scheme-handler/https
+                     text/html application/xhtml+xml)))))
    ;; (my settings) and host.scm, for every Guile program of the user.
    (service home-xdg-configuration-files-service-type
             `(("gliver/init.scm" ,(machine-file "config/gliver/init.scm"))
               ("hubert/init.scm" ,(machine-file "config/hubert/init.scm"))
               ("page/init.scm" ,(machine-file "config/page/init.scm"))
               ("foot/foot.ini" ,foot.ini)
-              ("mimeapps.list" ,mimeapps.list)
               ("machine/my/settings.scm" ,(machine-file "my/settings.scm"))
               ,@(if (file-exists? (string-append here "/host.scm"))
                     `(("machine/host.scm" ,(machine-file "host.scm")))

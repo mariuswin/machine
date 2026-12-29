@@ -53,7 +53,8 @@ Where the machine differs from the spec, and choices the spec leaves open.
 13. **page is installed ahead of step 7** (first cut 2026-12-27, the
     machine's browser since 2026-12-29): the package in `my/packages.scm`
     is copied from `guix.scm` in page's repository and pinned to a commit.
-    - page is the default browser: Guix Home writes `~/.config/mimeapps.list`
+    - page is the default browser: Guix Home's
+      `home-xdg-mime-applications-service-type` writes `~/.config/mimeapps.list`
       (http, https, HTML: `page.desktop`, which page installs), so
       `xdg-open` (now installed; Hubert opens files with it) hands links
       to the running page, and `BROWSER=page` covers programs that do not
