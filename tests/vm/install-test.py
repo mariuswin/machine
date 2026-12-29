@@ -386,6 +386,20 @@ def boot(args, workdir, disk, firmware):
               "(page /tmp/page-test.html >/tmp/page-test.log 2>&1 &) && "
               "for i in $(seq 60); do grep -q 'VM test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
               "grep -q '(title . \"VM test\")' ~/history.scm", 150)
+        check("page's init.scm is in place", "test -f ~/.config/page/init.scm")
+        check("page is the default browser",
+              "xdg-mime query default x-scheme-handler/https | grep -qx page.desktop && "
+              "xdg-mime query default text/html | grep -qx page.desktop")
+        check("xdg-open opens an HTML file in page",
+              "printf '<title>xdg-open test</title>' > /tmp/xdg-test.html && "
+              "export XDG_RUNTIME_DIR=/run/user/$(id -u) && "
+              "export WAYLAND_DISPLAY=$(cd $XDG_RUNTIME_DIR && ls wayland-* | grep -v lock | head -1) && "
+              # In the background: without the session bus (this shell has
+              # none) the page it starts runs in the foreground.
+              "(xdg-open /tmp/xdg-test.html >/tmp/xdg-test.log 2>&1 &) && "
+              "for i in $(seq 30); do grep -q 'xdg-open test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
+              "grep -q '(title . \"xdg-open test\")' ~/history.scm", 90)
+        check("passage is installed for fill-login", "command -v passage && test \"$PASSAGE_DIR\" = ~/pass")
         check("Hubert opens at login",
               "for i in $(seq 60); do pgrep -u $USER -x .hubert-real && break; sleep 2; done", 150)
         time.sleep(5)

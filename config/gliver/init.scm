@@ -2,8 +2,8 @@
 ;;;
 ;;; Gliver alone arranges windows: splits, stacks (tabs) and moving
 ;;; between them. Hubert and page only open windows; new ones go into the
-;;; focused stack. Keys: Gliver's defaults (s- is the Super key); s-SPC h ?
-;;; lists them.
+;;; focused stack (a page link opened with Ctrl+click too). Keys:
+;;; Gliver's defaults (s- is the Super key); s-SPC h ? lists them.
 ;;;
 ;;; The paper look covers the whole screen: no bar, no borders, no gaps at
 ;;; the edges. Side-by-side windows are parted by a one-pixel black line
@@ -38,15 +38,21 @@
 
 ;; Hubert is the machine's terminal (its shell buffer): s-Return opens a
 ;; Hubert window in the focused container (a new tab there);
-;; s-S-Return opens foot for full-screen programs. Programs start from
-;; Hubert (Alt+O A).
+;; s-S-Return opens foot for full-screen programs; s-b opens a page window
+;; with its picker (bookmarks, history, a URL or a search). Programs start
+;; from Hubert (Alt+O A).
 (define (hubert-window)
   "Open a Hubert window on the home folder, in the focused container."
   (command-run-by-name 'exec "hubert ~"))
 
+(define (page-window)
+  "Open a page window with its picker, in the focused container."
+  (command-run-by-name 'exec "page"))
+
 (define-keys *top-map*
   "s-Return"   hubert-window
-  "s-S-Return" 'terminal-spawn)
+  "s-S-Return" 'terminal-spawn
+  "s-b"        page-window)
 
 ;; Never an empty screen: a new split gets a Hubert window at once; when a
 ;; container's last window closes, the container goes (its neighbour
@@ -73,8 +79,8 @@
 
 ;; Tabs only where windows are stacked, in paper colours (a tab is a window
 ;; stacked with others in one container).
-(define paper "#fffff8")
-(define ink "#151515")
+(define paper (setting 'color-paper "#fffff8"))
+(define ink (setting 'color-ink "#151515"))
 (set! *container-tab-indicator-show-single-window?* #f)
 (set! *container-tab-indicator-font* (setting 'font-text "Libertinus Serif"))
 (set! *container-tab-indicator-active-bg-color* ink)

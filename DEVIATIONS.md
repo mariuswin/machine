@@ -42,18 +42,36 @@ Where the machine differs from the spec, and choices the spec leaves open.
    root-only file (`/etc/machine-passwords`, a `chpasswd -e` hash list)
    that is then deleted, so they never enter the world-readable store. The
    first boot also locks root; the user is in `wheel` and uses `sudo`.
-10. **IceCat is the ordinary browser** of step 1, and screen locking is
-    swaylock through the screen-locker service (Gliver has none).
+10. **IceCat was the ordinary browser** of step 1 and stays installed
+    beside page (see 13); screen locking is swaylock through the
+    screen-locker service (Gliver has none).
 11. **No swap.** Swap outside the encrypted volume would leak memory to
     disk; encrypted swap or a swap file on btrfs can come later.
-12. **Not yet in step 1:** `sys/`, `config/hubert/`, `config/page/` and
+12. **Not yet in step 1:** `sys/` and
     the sys package (later steps); mbsync, msmtp and notmuch
     configuration (step 8).
-13. **page is installed ahead of step 7** (first cut, 2026-12-27): the
-    package in `my/packages.scm` is copied from `guix.scm` in page's
-    repository and pinned to a commit. The VM test checks that it loads and
-    that it shows a local page and writes `~/history.scm`. IceCat stays
-    until page has been the browser for a week.
+13. **page is installed ahead of step 7** (first cut 2026-12-27, the
+    machine's browser since 2026-12-29): the package in `my/packages.scm`
+    is copied from `guix.scm` in page's repository and pinned to a commit.
+    - page is the default browser: Guix Home writes `~/.config/mimeapps.list`
+      (http, https, HTML: `page.desktop`, which page installs), so
+      `xdg-open` (now installed; Hubert opens files with it) hands links
+      to the running page, and `BROWSER=page` covers programs that do not
+      ask xdg-open.
+    - Super+B opens a page window with its picker in the focused
+      container (Gliver's defaults leave s-b free).
+    - `config/page/init.scm` is linked to `~/.config/page/`: the spec's two
+      keys and, commented, a site rule and the web search.
+    - `my/settings.scm` gained `color-paper` and `color-ink` (Gliver's
+      tab colours until now): Gliver's tabs and page's picker take them.
+    - passage (`pass-age`) is installed and `PASSAGE_DIR` is `~/pass`, so
+      page's fill-login works once the password kind (step 6) has records.
+    - The VM test checks that page loads, shows a local page and writes
+      `~/history.scm`, that it is the default browser, and that `xdg-open`
+      opens an HTML file in page (in the VM's graphical session it goes to the
+      running page).
+    - IceCat stays until page has been the browser for a week (step 7's
+      test); then drop it from `home.scm`.
 14. **Hubert is installed ahead of its step** (2026-12-27), pinned to a
     commit in `my/packages.scm`:
     - GPUI needs Rust 1.100 and the pinned Guix stops at 1.98, so

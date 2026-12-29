@@ -11,7 +11,7 @@
 (define-module (my settings)
   #:use-module (ice-9 match)
   #:use-module (srfi srfi-1)
-  #:export (font-text font-code font-ui font-size theme
+  #:export (font-text font-code font-ui font-size theme color-paper color-ink
             keyboard-layouts terminal host-ref))
 
 (define font-text "Libertinus Serif")
@@ -19,6 +19,9 @@
 (define font-ui "Iosevka")
 (define font-size 11)
 (define theme 'paper-light)
+;; The paper look: Gliver's tabs, page's picker.
+(define color-paper "#fffff8")
+(define color-ink "#151515")
 (define terminal "foot")
 
 (define host-file

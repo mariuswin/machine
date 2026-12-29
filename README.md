@@ -27,10 +27,10 @@ machine differs from it is in [DEVIATIONS.md](DEVIATIONS.md).
 > fetched then, but nothing from it is used.
 
 **Status: build step 1 of 9.** A Guix System with full-disk encryption,
-River and Gliver started from a login manager, foot as the terminal, IceCat
-as the browser for now, the fonts of the shared settings, portals and a
-screen locker, a first cut of page, and Hubert. Not yet: kinds and q, the
-password, mail and music kinds.
+River and Gliver started from a login manager, foot as the terminal, page
+as the browser (IceCat beside it until page has done a week), the fonts of
+the shared settings, portals and a screen locker, and Hubert. Not yet:
+kinds and q, the password, mail and music kinds.
 
 ## Install
 
@@ -61,8 +61,12 @@ This downloads a few gigabytes and takes 30 to 90 minutes. Reboot, type the
 disk passphrase (GRUB asks, then the system), log in, and River with Gliver
 starts with one Hubert window on the home folder. Super+Return opens
 another Hubert window, Super+V and Super+S split the screen (the new half
-opens Hubert), Super+Shift+Return a terminal (foot), Alt+O A in Hubert
-starts a program, and Super+Space h ? lists Gliver's keys. The screen is
+opens Hubert), Super+Shift+Return a terminal (foot), Super+B a page window
+with its picker (bookmarks, history, a URL or a search: Ctrl+L there opens
+it again, Ctrl+D bookmarks the page, Ctrl+Shift+P lists page's commands),
+Alt+O A in Hubert starts a program, and Super+Space h ? lists Gliver's
+keys. Links and HTML files opened from Hubert (or anything using
+`xdg-open`) open in page. The screen is
 never empty: when the last window closes, Hubert opens again. The root account is locked; the user
 may use `sudo`.
 
@@ -88,13 +92,14 @@ sudo /etc/machine/bin/machine rollback      # back to the previous generation
 | `channels.scm` | The pinned Guix revision, parti, and nonguix (kernel, firmware) |
 | `system.scm` | Disks (from `disk.scm` through parti), users, greetd starting River and Gliver, the screen locker, services |
 | `home.scm` | The user's programs, fonts and configuration files (Guix Home) |
-| `my/settings.scm` | Fonts, theme, terminal, keyboard: imported by Gliver (and later Hubert and page) |
+| `my/settings.scm` | Fonts, theme, paper and ink colours, terminal, keyboard: imported by Gliver and page (and later Hubert) |
 | `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands), page, Hubert |
 | `my/rust.scm` | Rust 1.99 and 1.100, built from Guix's 1.98, for Hubert's GPUI |
 | `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
 | `my/nonguix.pub` | nonguix's substitute signing key |
 | `my/helix-grammars.scm` | Tree-sitter grammars for Hubert's highlighting, generated from helix's `languages.toml` by `tools/gen-grammars.py` |
 | `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
+| `config/page/init.scm` | page's configuration (keys, per-site rules, web search), linked to `~/.config/page/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
 | `bin/machine` | reconfigure, build, update, rollback |
@@ -148,7 +153,11 @@ in without a password (`--autologin`) and puts a console on the serial port
 4. The shell buffer.
 5. Kinds and q (`sys/kinds.scm`) with files, notes and bookmarks.
 6. Passwords (passage).
-7. page, in its own repository.
+7. page, in [its own repository](https://github.com/mariuswin/page):
+   installed and the default browser (history in `~/history.scm`,
+   bookmarks in `~/marks`, downloads in `~/downloads`, logins filled from
+   `~/pass`); done when it has been the browser for a week and a
+   look-alike host is refused.
 8. Mail. 9. Music.
 
 Also to do, outside that order:
