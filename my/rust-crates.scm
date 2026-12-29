@@ -606,10 +606,6 @@
   (crate-source "encoding_rs" "0.8.44"
                 "1xb9w64hibnyh68sfh9qll8h43k3716j5nzr0jdqdaq4wxsk29c9"))
 
-(define rust-encoding-rs-io-0.1.8
-  (crate-source "encoding_rs_io" "0.1.8"
-                "08hbw2v9wshcpwzxcfj5iiki9f8dm29q44ww9dwzzv25f22gx8zv"))
-
 (define rust-endi-1.1.1
   (crate-source "endi" "1.1.1"
                 "16a0076dx41vgrzzimm9clcym77h732czqjiajanmzvd1i1y5dv6"))
@@ -942,18 +938,6 @@
   (crate-source "gpui_util" "0.3.0"
                 "1alhbp5a38a7b05y0sc4s5crnnn3il0axyx57j9damkfndkx75d0"))
 
-(define rust-grep-matcher-0.1.10
-  (crate-source "grep-matcher" "0.1.10"
-                "1hw4chzpkgp3g3la4glvs4xyi3hj0drpdrxi4p2kx3ndazpg6j97"))
-
-(define rust-grep-regex-0.1.15
-  (crate-source "grep-regex" "0.1.15"
-                "01ycmlxas86l4iffgdph8yy80glnc5rqv8dghqfcv2wwlwgplsd0"))
-
-(define rust-grep-searcher-0.1.18
-  (crate-source "grep-searcher" "0.1.18"
-                "0a5z6hqqrs1nh3wcfn0pmy9m0gcqp4s5zg8r5gpn2v5qfxbkm1hh"))
-
 (define rust-guillotiere-0.7.0
   (crate-source "guillotiere" "0.7.0"
                 "1ayh4kjj6wsl6qs6b9ca8i8iqx60938mhymj8z8vldlwk06ff5vb"))
@@ -1165,10 +1149,6 @@
 (define rust-idna-adapter-1.2.2
   (crate-source "idna_adapter" "1.2.2"
                 "0557p76l8hj35r9zn1yv7c6x1c0qbrsffmg80n0yy8361ly3fs6b"))
-
-(define rust-ignore-0.4.35
-  (crate-source "ignore" "0.4.35"
-                "0w22yg30dw8nmxdc6bpik8y2sm28y15a9l5y0akbsxjy21gps2nz"))
 
 (define rust-image-0.25.10
   (crate-source "image" "0.25.10"
@@ -3511,7 +3491,6 @@
                rust-embed-resource-3.0.12
                rust-ena-0.14.4
                rust-encoding-rs-0.8.44
-               rust-encoding-rs-io-0.1.8
                rust-endi-1.1.1
                rust-enum-ordinalize-4.4.2
                rust-enum-ordinalize-derive-4.4.2
@@ -3595,9 +3574,6 @@
                rust-gpui-shared-string-0.3.0
                rust-gpui-sum-tree-0.3.0
                rust-gpui-util-0.3.0
-               rust-grep-matcher-0.1.10
-               rust-grep-regex-0.1.15
-               rust-grep-searcher-0.1.18
                rust-guillotiere-0.7.0
                rust-half-2.7.1
                rust-harfrust-0.12.0
@@ -3651,7 +3627,6 @@
                rust-icu-segmenter-data-2.4.0
                rust-idna-1.1.0
                rust-idna-adapter-1.2.2
-               rust-ignore-0.4.35
                rust-image-0.25.10
                rust-image-webp-0.2.5
                rust-imagesize-0.14.0

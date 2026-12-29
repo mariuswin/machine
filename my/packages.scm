@@ -29,6 +29,7 @@
   #:use-module (gnu packages guile)
   #:use-module (gnu packages guile-xyz)
   #:use-module (gnu packages pkg-config)
+  #:use-module (gnu packages rust-apps)
   #:use-module (gnu packages text-editors)
   #:use-module (gnu packages vulkan)
   #:use-module (gnu packages webkit)
@@ -272,7 +273,7 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "4606c3caa6708f4d474956dba1e0fafee2d36683")
+  (let ((commit "4ad0b4a859e57ba82733c4f42f07db823e9ec906")
         (revision "0"))
     (package
       (name "hubert")
@@ -285,7 +286,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1z0qwh4xpxcdmbj697fr1pl5kzzsw6df1x3kzn0ma0dr4xk0dwfg"))))
+          (base32 "01m7sh1kmzmnpgxbrhfzjmq50j2cifnx49amrjs4frs3ily4fln4"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -335,6 +336,10 @@ MimeType=text/plain;inode/directory;
                     ;; Mesa's Vulkan drivers, lavapipe included (no GPU).
                     `("XDG_DATA_DIRS" suffix
                       (,(string-append #$(this-package-input "mesa") "/share")))
+                    ;; Searches run fd and rg.
+                    `("PATH" suffix
+                      (,(string-append #$(this-package-input "fd") "/bin")
+                       ,(string-append #$(this-package-input "ripgrep") "/bin")))
                     ;; Grammars and highlight queries.
                     `("HELIX_RUNTIME" =
                       (,(string-append #$(this-package-input "helix-runtime")
@@ -356,7 +361,9 @@ MimeType=text/plain;inode/directory;
               libxrandr
               libxi
               fontconfig
-              freetype)
+              freetype
+              fd
+              ripgrep)
         (cargo-inputs 'hubert #:module '(my rust-crates))))
       (home-page "https://github.com/mariuswin/hubert")
       (synopsis "Text editor with an embedded Guile, on GPUI")
