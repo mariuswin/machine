@@ -292,7 +292,7 @@ def install(args, workdir):
         t0 = time.time()
         status, out = sh.run(
             "sh /payload/machine/install.sh --source /payload/machine --parti /payload/parti "
-            f"--disk /dev/vda --user {USER} --full-name 'Test User' --host machine-test "
+            f"--disk /dev/vda --user {USER} --full-name 'Test User' --email test@example.org --host machine-test "
             "--timezone Europe/Berlin --keyboard de --password-file /root/password "
             "--passphrase-file /root/luks.key --yes --serial-console --autologin "
             "> /root/install.log 2>&1; s=$?; tail -60 /root/install.log; (exit $s)",
@@ -304,8 +304,9 @@ def install(args, workdir):
                              " | sort -u); do echo \"== $f\"; zcat \"$f\" | tail -120; done",
                              check=False)
             raise AssertionError(f"install.sh failed:\n{out[-5000:]}\n{logs}")
-        sh.run("test -f /mnt/etc/machine/host.scm && test -f /mnt/etc/machine/disk.scm && "
-               "test -f /mnt/etc/machine-passwords && cat /mnt/etc/machine/host.scm")
+        staged = "/mnt/var/lib/machine-checkout"
+        sh.run(f"test -f {staged}/host.scm && test -f {staged}/disk.scm && "
+               f"test -f /mnt/etc/machine-passwords && cat {staged}/host.scm")
         sh.run("sync")
         vm.serial.send("/run/current-system/profile/sbin/halt\r")
         try:
@@ -364,6 +365,10 @@ def boot(args, workdir, disk, firmware):
               "findmnt -no SOURCE,FSTYPE / | grep -q '^/dev/mapper/cryptroot.* btrfs'")
         check("/home is the @home subvolume", "findmnt -no OPTIONS /home | grep -q 'subvol=/@home'")
         check("first-boot password file is gone", "test ! -e /etc/machine-passwords")
+        check("the checkout is ~/machine, owned by the user",
+              "test ! -e /var/lib/machine-checkout && test -f ~/machine/host.scm && "
+              "test \"$(stat -c %U ~/machine/system.scm)\" = $USER && command -v machine dev")
+        check("git has the name and e-mail", "git config user.name && git config user.email")
         check("sudo works with the chosen password", f"{sudo} true")
         check("root is locked", f"{sudo} passwd -S root | grep -q ' L '")
         check("greetd runs", f"{sudo} herd status term-tty7 | grep -q 'running'")

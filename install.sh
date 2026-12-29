@@ -9,7 +9,8 @@
 # It asks for the disk, the user and the passwords, then:
 #   1. partitions the disk with parti: EFI system partition (or a BIOS boot
 #      partition) and a LUKS-encrypted btrfs root with @root and @home;
-#   2. puts this repository in /etc/machine, with host.scm (host name, user,
+#   2. puts this repository where the first boot moves it to ~/machine
+#      (owned by the user), with host.scm (host name, user, name and e-mail,
 #      time zone, keyboard) and disk.scm beside it;
 #   3. runs `guix system init` with the Guix revision pinned in channels.scm
 #      (through guix time-machine), which also sets up the user's home.
@@ -21,6 +22,7 @@
 # Options (each one skips its question):
 #   --disk DEV          disk to erase and install on, e.g. /dev/nvme0n1
 #   --user NAME         login name          --full-name TEXT
+#   --email ADDRESS     for git (with --full-name)
 #   --host NAME         host name           --timezone ZONE (Europe/Berlin)
 #   --keyboard LAYOUT   e.g. de, or "us intl" (layout and variant)
 #   --locale LOCALE     default en_US.utf8
@@ -38,7 +40,7 @@ set -eu
 repo_url=https://github.com/mariuswin/schemium
 parti_url=https://github.com/mariuswin/parti
 
-disk='' user='' full_name='' host='' timezone='' keyboard='' locale=en_US.utf8
+disk='' user='' full_name='' email='' host='' timezone='' keyboard='' locale=en_US.utf8
 encrypt=yes password_file='' passphrase_file='' source='' parti='' yes=''
 serial_console=no autologin=no libre=no
 
@@ -50,6 +52,7 @@ while [ $# -gt 0 ]; do
     --disk) disk=$2; shift ;;
     --user) user=$2; shift ;;
     --full-name) full_name=$2; shift ;;
+    --email) email=$2; shift ;;
     --host) host=$2; shift ;;
     --timezone) timezone=$2; shift ;;
     --keyboard) keyboard=$2; shift ;;
@@ -97,6 +100,8 @@ fi
 [ -b "$disk" ] || die "$disk is not a block device"
 [ -n "$user" ] || ask user "Login name" ""
 case $user in ''|*[!a-z0-9_-]*|[!a-z_]*) die "login name: lowercase letters, digits, - and _" ;; esac
+[ -n "$full_name" ] || ask full_name "Your full name (for git; may stay empty)" ""
+[ -n "$email" ] || ask email "Your e-mail address (for git; may stay empty)" ""
 [ -n "$host" ] || ask host "Host name" "machine"
 [ -n "$timezone" ] || ask timezone "Time zone" "Etc/UTC"
 [ -f "/run/current-system/profile/share/zoneinfo/$timezone" ] || [ -f "/usr/share/zoneinfo/$timezone" ] ||
@@ -186,20 +191,25 @@ parti_cmd() { guix shell $tools -- "$parti_dir/bin/parti" "$@"; }
 say "Erasing, partitioning and mounting $disk"
 parti_cmd run --mode destroy,format,mount --yes "$work/disk.scm"
 
-say "Writing /etc/machine"
-mkdir -p /mnt/etc
-rm -rf /mnt/etc/machine
-cp -a "$work/machine" /mnt/etc/machine
-cp "$work/disk.scm" /mnt/etc/machine/disk.scm
+# The checkout waits here until the first boot moves it into the user's
+# home (system.scm, first-boot-checkout), which does not exist before.
+staged=/mnt/var/lib/machine-checkout
+checkout=/home/$user/machine
+say "Writing the checkout (moved to $checkout at the first boot)"
+mkdir -p /mnt/var/lib
+rm -rf "$staged"
+cp -a "$work/machine" "$staged"
+cp "$work/disk.scm" "$staged/disk.scm"
 # host.scm is data: written by Guile's `write`, so any text is quoted right.
 MACHINE_HOST=$host MACHINE_USER=$user MACHINE_FULL_NAME=$full_name \
+MACHINE_EMAIL=$email MACHINE_CHECKOUT=$checkout MACHINE_STAGED=$staged \
 MACHINE_TIMEZONE=$timezone MACHINE_LOCALE=$locale MACHINE_KEYBOARD=$keyboard \
 MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin MACHINE_LIBRE=$libre \
   guix shell guile -- guile --no-auto-compile -c '
 (use-modules (ice-9 pretty-print))
 (define (env name) (or (getenv name) ""))
 (define (words s) (filter (lambda (w) (not (string-null? w))) (string-split s #\space)))
-(call-with-output-file "/mnt/etc/machine/host.scm"
+(call-with-output-file (string-append (env "MACHINE_STAGED") "/host.scm")
   (lambda (port)
     (display ";; This machine, for system.scm and (my settings). Data only: it is\n" port)
     (display ";; read with `read`, never evaluated. Written by install.sh.\n" port)
@@ -207,6 +217,8 @@ MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin MACHINE_LIBRE=$libre
      `((host-name . ,(env "MACHINE_HOST"))
        (user . ,(env "MACHINE_USER"))
        (full-name . ,(env "MACHINE_FULL_NAME"))
+       (email . ,(env "MACHINE_EMAIL"))
+       (checkout . ,(env "MACHINE_CHECKOUT"))
        (timezone . ,(env "MACHINE_TIMEZONE"))
        (locale . ,(env "MACHINE_LOCALE"))
        (keyboard . ,(words (env "MACHINE_KEYBOARD")))
@@ -214,7 +226,7 @@ MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin MACHINE_LIBRE=$libre
        (autologin . ,(string=? (env "MACHINE_AUTOLOGIN") "yes"))
        (libre . ,(string=? (env "MACHINE_LIBRE") "yes")))
      port)))'
-cat /mnt/etc/machine/host.scm
+cat "$staged/host.scm"
 
 # The user's password, hashed; system.scm sets it at the first boot and
 # deletes the file.
@@ -231,7 +243,7 @@ say "Installing (guix system init; this downloads a lot and takes a while)"
 if herd status cow-store >/dev/null 2>&1; then
   herd start cow-store /mnt
 fi
-cd /mnt/etc/machine
+cd "$staged"
 # Fetch the pinned channels first, retrying: Codeberg sometimes answers the
 # large clone with 504. system init then uses the cached checkout.
 tries=0
@@ -252,11 +264,11 @@ fi
 # hour), and then built from source (--fallback) instead of failing.
 guix time-machine -C channels.scm -- \
   system init --fallback --max-silent-time=1800 ${substitutes:+"$substitutes"} \
-  -L /mnt/etc/machine system.scm /mnt
+  -L "$staged" system.scm /mnt
 
 if [ -f "$work/luks.key" ]; then
   shred -u "$work/luks.key" 2>/dev/null || rm -f "$work/luks.key"
 fi
 
 say "Done. Reboot, unlock the disk, and log in as $user."
-echo "Afterwards, change the machine in /etc/machine and run: sudo /etc/machine/bin/machine reconfigure"
+echo "Afterwards, change the machine in ~/machine and run: machine reconfigure"

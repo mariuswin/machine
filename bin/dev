@@ -1,0 +1,40 @@
+#!/bin/sh
+# dev [COMMAND [ARGS...]]: run COMMAND (default: bash) in the Guix
+# environment of the project you are in.
+#
+# The project is the nearest folder, from here upwards, with a manifest.scm
+# or a guix.scm, and dev runs what `guix shell` would load there by itself
+# (without authorizing the folder): `guix shell -m manifest.scm`, or
+# `guix shell -D -f guix.scm` for the dependencies of the package guix.scm
+# defines.
+#
+# A file named .fhs next to it marks a project whose programs expect a
+# usual Linux system (npm packages with prebuilt binaries, such as
+# Cloudflare's workerd, need /lib64): dev then runs a container with a
+# /lib and /lib64 (guix shell -C -N -F), the network, the project folder,
+# and bash, coreutils and certificates. Each line of .fhs is one more
+# guix shell option, ~ meaning the home folder, for example
+#   --share=~/.npm
+set -eu
+
+dir=$PWD
+while [ ! -f "$dir/manifest.scm" ] && [ ! -f "$dir/guix.scm" ]; do
+  [ "$dir" != / ] || { echo "dev: no manifest.scm or guix.scm here or above" >&2; exit 1; }
+  dir=$(dirname "$dir")
+done
+
+[ $# -gt 0 ] || set -- bash
+
+if [ -f "$dir/.fhs" ]; then
+  extra=$(sed -e 's/#.*//' -e "s|^\([^=]*=\)~|\1$HOME|" -e "s|^~|$HOME|" "$dir/.fhs")
+  # shellcheck disable=SC2086 # one option per word
+  set -- -C -N -F --share="$dir" $extra bash coreutils nss-certs -- "$@"
+else
+  set -- -- "$@"
+fi
+
+if [ -f "$dir/manifest.scm" ]; then
+  exec guix shell -m "$dir/manifest.scm" "$@"
+else
+  exec guix shell -D -f "$dir/guix.scm" "$@"
+fi

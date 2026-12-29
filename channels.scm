@@ -2,7 +2,9 @@
 ;; which turns disk.scm into the file systems of system.scm; and nonguix,
 ;; for the standard Linux kernel, firmware and CPU microcode (system.scm
 ;; uses it unless host.scm says (libre . #t)).
-;; Update with `bin/machine update` (prints the new commits to paste here).
+;; `machine update` moves all three to their newest commits and keeps the
+;; next line (Hubert shows the Guix pin's age once it is a month old).
+;; Guix commit of 2026-12-23
 (list (channel
        (name 'guix)
        (url "https://codeberg.org/guix/guix.git")
