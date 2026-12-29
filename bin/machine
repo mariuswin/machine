@@ -17,8 +17,15 @@ dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$dir"
 profile=${XDG_CACHE_HOME:-$HOME/.cache}/machine/guix
 
-# The Guix pinned in channels.scm, as a profile of the user's.
+# The Guix pinned in channels.scm, as a profile of the user's; pulled
+# only when the profile's commits differ from channels.scm's.
+commits() { grep -o '(commit "[0-9a-f]*"' | sort; }
 pinned_guix() {
+  if [ -x "$profile/bin/guix" ] &&
+     [ "$("$profile/bin/guix" describe -p "$profile" -f channels 2>/dev/null | commits)" = \
+       "$(commits < "$dir/channels.scm")" ]; then
+    return
+  fi
   mkdir -p "$(dirname "$profile")"
   guix pull --allow-downgrades -C "$dir/channels.scm" -p "$profile" >&2
 }
