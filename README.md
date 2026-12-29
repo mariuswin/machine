@@ -1,4 +1,4 @@
-# machine
+# schemium
 
 A Guile desktop where everything is a file: one repository that builds a
 whole computer with [GNU Guix](https://guix.gnu.org), runs
