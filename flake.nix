@@ -1,6 +1,6 @@
 # Schemium's desktop inside another one, on a machine with Nix (not Guix):
-# River runs as a window, Gliver arranges the windows in it, Hubert opens
-# in it. Gliver's config is the machine's config/gliver/init.scm.
+# River runs as a window, Gliver arranges the windows in it, Hubert and page
+# open in it, with the machine's configuration (config/, my/settings.scm).
 #
 #   nix run .#nested            # from a checkout of this repository
 #
@@ -11,8 +11,11 @@
   description = "Schemium's Gliver session nested in another Wayland desktop";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # For G-Golf and the libraries page runs with (its dev shell's); page
+  # itself runs from its checkout.
+  inputs.page.url = "github:mariuswin/page";
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, page }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
@@ -46,12 +49,51 @@
           '';
         };
 
+        # `page` from the checkout in PAGE_DIR (default ~/Sync/Code/page),
+        # with what page's dev shell sets, so it starts without
+        # `nix develop`. Its nixpkgs is page's own, which G-Golf is built
+        # against.
+        page-run =
+          let
+            system = pkgs.stdenv.hostPlatform.system;
+            pp = page.inputs.nixpkgs.legacyPackages.${system};
+            g-golf = page.packages.${system}.g-golf;
+          in pkgs.writeShellScriptBin "page" ''
+            dir="''${PAGE_DIR:-$HOME/Sync/Code/page}"
+            export PATH="${pp.guile}/bin:$PATH"
+            export GUILE_LOAD_PATH="$dir:${g-golf}/share/g-golf:${pp.guile-lib}/share/guile/site/3.0''${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
+            export GUILE_LOAD_COMPILED_PATH="${g-golf}/lib/g-golf/guile/3.0/site-ccache:${pp.guile-lib}/lib/guile/3.0/site-ccache''${GUILE_LOAD_COMPILED_PATH:+:$GUILE_LOAD_COMPILED_PATH}"
+            export GI_TYPELIB_PATH="${pp.lib.makeSearchPath "lib/girepository-1.0" [ pp.gtk4 pp.webkitgtk_6_0 pp.glib.out pp.gobject-introspection pp.pango.out pp.gdk-pixbuf pp.harfbuzz pp.graphene pp.libsoup_3 pp.cairo ]}"
+            export GIO_EXTRA_MODULES="${pp.glib-networking}/lib/gio/modules"
+            export XDG_DATA_DIRS="${pp.gtk4}/share/gsettings-schemas/${pp.gtk4.name}:${pp.gsettings-desktop-schemas}/share/gsettings-schemas/${pp.gsettings-desktop-schemas.name}''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+            exec "$dir/bin/page" "$@"
+          '';
+
+        # The fonts home.scm installs, on top of the desktop's own.
+        fonts-conf = pkgs.writeText "fonts.conf" ''
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+          ${pkgs.lib.concatMapStrings (f: "  <dir>${f}/share/fonts</dir>\n") (with pkgs; [
+            libertinus cascadia-code newcomputermodern iosevka-bin dejavu_fonts
+          ])}</fontconfig>
+        '';
+
         nested = pkgs.writeShellApplication {
           name = "schemium-nested";
-          runtimeInputs = [ gliver pkgs.river pkgs.foot pkgs.procps pkgs.nix ];
+          # What home.scm puts on the machine for the session: foot,
+          # xdg-open, passage (page fills logins from it), wl-clipboard.
+          runtimeInputs = [
+            gliver page-run pkgs.river pkgs.foot pkgs.guile pkgs.xdg-utils
+            pkgs.passage pkgs.age pkgs.wl-clipboard pkgs.procps pkgs.nix
+          ];
           text = builtins.readFile ./tools/nested.sh;
-          # Seen by the script as the repository when no checkout is given.
-          runtimeEnv.SCHEMIUM_STORE = "${self}";
+          runtimeEnv = {
+            # Seen by the script as the repository when no checkout is given.
+            SCHEMIUM_STORE = "${self}";
+            SCHEMIUM_FONTS_CONF = "${fonts-conf}";
+          };
         };
 
         default = nested;

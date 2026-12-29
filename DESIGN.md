@@ -297,15 +297,24 @@ is authorized). `dev` (`bin/dev`, on `PATH`) adds only what is missing:
 On a machine with Nix instead of Guix, `nix run .#nested` (`flake.nix`,
 `tools/nested.sh`) opens the session as one window of the running Wayland
 desktop. River runs as a window, Gliver arranges the windows inside it with
-`config/gliver/init.scm`, and Hubert and page run from their checkouts
-next to this one (`../hubert`, built with `cargo build --release`, and
-`../page`; `HUBERT_DIR` and `PAGE_DIR` choose others). Hubert uses this
-instead of tabs and splits of its own.
+`config/gliver/init.scm`, and Hubert and page run with the machine's
+configuration. Hubert uses this instead of tabs and splits of its own.
 
 - The flake builds Gliver from the same commit as `my/packages.scm`, with
   River and Guile-Cairo from nixpkgs.
+- Hubert is the one Hubert's installer put on PATH, else a build in the
+  checkout next to this one (`../hubert`, `cargo build --release`); page
+  runs from `../page` through a wrapper with its dev shell's libraries
+  (G-Golf from page's flake), so it starts without `nix develop`.
+  `HUBERT_DIR` and `PAGE_DIR` choose other checkouts.
 - `config/gliver/init.scm` and `(my settings)` are read from the checkout,
-  so Super+Shift+R reloads edits.
+  so Super+Shift+R reloads edits. Hubert's and page's `init.scm` are the
+  files in `config/`, linked by hand on that machine.
+- The rest of `home.scm` for the session: `xdg-open` sends web links and
+  HTML files to page, `BROWSER=page`, foot with the machine's `foot.ini`,
+  passage with `PASSAGE_DIR=~/pass`, and the machine's fonts on top of the
+  desktop's. GTK uses its light theme, since the outer desktop may prefer
+  dark. Programs start in the home folder.
 - The session shares the outer desktop's D-Bus. Gliver's start would export
   its WAYLAND_DISPLAY to D-Bus and systemd and restart the portals; a
   failing stand-in for `dbus-update-activation-environment` stops that, so
@@ -313,8 +322,11 @@ instead of tabs and splits of its own.
 - Hubert keeps one process per display (a socket named after it), so a
   Hubert on the outer desktop and one in the nested session do not mix.
   The login check in `init.scm` connects to that socket instead of looking
-  for a process.
-- River ends when Gliver ends, which closes the window.
+  for a process. page has one process per D-Bus name, so a page already
+  open on the outer desktop would take the session's links.
+- River ends when Gliver ends, which closes the window. River 0.5.2 also
+  ends when a client's window vanishes mid-frame (a crashing program), so a
+  crash in the session closes it.
 - The outer desktop sees Super first. In Hyprland, a submap with only a
   key to leave it passes every other key to the nested session.
 

@@ -1,6 +1,8 @@
 # schemium-nested: River as a window in the running Wayland desktop,
 # Gliver arranging the windows in it with config/gliver/init.scm, Hubert
-# (and page) from their checkouts. Built by flake.nix: `nix run .#nested`.
+# and page from their checkouts, and the rest of what home.scm sets up for
+# the session (xdg-open to page, foot, passage, fonts, environment).
+# Built by flake.nix: `nix run .#nested`.
 #
 # Environment:
 #   SCHEMIUM_DIR  this repository (default: the current folder when it is
@@ -62,20 +64,56 @@ else
   echo "schemium-nested: no Hubert; install it with $hubert_dir/scripts/install.sh" >&2
 fi
 
-rm -f "$bin/page"
-if [ -x "$page_dir/bin/page" ]; then
-  cat > "$bin/page" <<EOF
-#!/bin/sh
-exec nix develop '$page_dir' -c '$page_dir/bin/page' "\$@"
-EOF
-  chmod +x "$bin/page"
-fi
+# page comes with this flake (`page` runs the checkout in PAGE_DIR).
+[ -x "$page_dir/bin/page" ] ||
+  echo "schemium-nested: no page checkout in $page_dir; Super+B does nothing" >&2
+export PAGE_DIR="$page_dir"
 
-chmod +x "$bin/dbus-update-activation-environment"
+# xdg-open as on the machine (home.scm's mimeapps.list): web links and
+# HTML files open in page, the rest as the outer desktop would.
+real_xdg_open=$(command -v xdg-open)
+cat > "$bin/xdg-open" <<EOF
+#!/bin/sh
+case "\$1" in
+  http://*|https://*|*.html|*.htm|*.xhtml|*.HTML|*.HTM) exec page "\$1" ;;
+esac
+exec '$real_xdg_open' "\$@"
+EOF
+
+# foot with the machine's foot.ini (home.scm): the code font from
+# (my settings), light paper colours.
+real_foot=$(command -v foot)
+font=$(GUILE_LOAD_PATH="$schemium" guile -c \
+  '(use-modules (my settings)) (format #t "~a:size=~a" font-code font-size)' \
+  2>/dev/null || echo "monospace:size=11")
+cat > "$bin/foot.ini" <<EOF
+[main]
+font=$font
+initial-color-theme=light
+
+[colors-light]
+background=fbfaf5
+foreground=2b2a27
+EOF
+cat > "$bin/foot" <<EOF
+#!/bin/sh
+exec '$real_foot' -c '$bin/foot.ini' "\$@"
+EOF
+
+chmod +x "$bin/dbus-update-activation-environment" "$bin/xdg-open" "$bin/foot"
 export PATH="$bin:$PATH"
 # (my settings) from the repository, for fonts and colours.
 export GUILE_LOAD_PATH="$schemium${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
+# The rest of home.scm's environment, and its fonts.
+export BROWSER=page
+export PASSAGE_DIR="$HOME/pass"
+export FONTCONFIG_FILE="$SCHEMIUM_FONTS_CONF"
+# GTK's light theme: the machine has no dark preference, but the outer
+# desktop may announce one through the shared portal.
+export GTK_THEME=Adwaita
 config="$schemium/config/gliver/init.scm"
+# Programs start in the home folder, as after a login.
+cd "$HOME"
 
 echo "schemium-nested: Gliver with $config" >&2
 # River runs its init command with sh and stays when it ends; ending River
