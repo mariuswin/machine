@@ -3,3 +3,5 @@
 /disk.scm
 __pycache__/
 /.claude/
+# The private overlay: its own repository, never part of this one.
+/private/

@@ -3,12 +3,13 @@
 # (and page) from their checkouts. Built by flake.nix: `nix run .#nested`.
 #
 # Environment:
-#   SCHEMIUM_DIR  this repository (default: ~/Sync/Code/schemium, else the
-#                 copy in the store); config/gliver/init.scm and (my settings)
-#                 are read from here, so s-S-r reloads your edits
+#   SCHEMIUM_DIR  this repository (default: the current folder when it is
+#                 a checkout, as with `nix run .#nested`, else the copy in
+#                 the store); config/gliver/init.scm and (my settings) are
+#                 read from here, so s-S-r reloads your edits
 #   HUBERT_DIR    Hubert's checkout, used when no `hubert` is on PATH
-#                 (default: ~/Sync/Code/hubert)
-#   PAGE_DIR      page's checkout (default: ~/Sync/Code/page)
+#                 (default: hubert next to this repository's checkout)
+#   PAGE_DIR      page's checkout (default: page next to it)
 #
 # The session shares the outer desktop's D-Bus (portals, notifications),
 # but Gliver's start may not export its WAYLAND_DISPLAY there: see the
@@ -20,9 +21,9 @@ if [ -z "${WAYLAND_DISPLAY:-}" ]; then
   exit 1
 fi
 
-code="$HOME/Sync/Code"
-schemium="${SCHEMIUM_DIR:-$code/schemium}"
+schemium="${SCHEMIUM_DIR:-$PWD}"
 [ -f "$schemium/config/gliver/init.scm" ] || schemium="$SCHEMIUM_STORE"
+code=$(dirname "$schemium")
 hubert_dir="${HUBERT_DIR:-$code/hubert}"
 page_dir="${PAGE_DIR:-$code/page}"
 

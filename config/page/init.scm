@@ -19,3 +19,12 @@
 
 ;; Web search for text that is not a URL (DuckDuckGo by default).
 ;; (set-option! 'search-url "https://duckduckgo.com/?q=%s")
+
+;; A private overlay's additions (sites, a search engine of your own):
+;; ~/.config/page/private.scm (private/config/page/private.scm in the
+;; checkout), if any.
+(let ((private (string-append (or (getenv "XDG_CONFIG_HOME")
+                                  (string-append (getenv "HOME") "/.config"))
+                              "/page/private.scm")))
+  (when (file-exists? private)
+    (load private)))

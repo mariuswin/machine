@@ -6,46 +6,59 @@
 ;;; to their own defaults.
 ;;;
 ;;; host-ref reads this machine's host.scm (written by install.sh), which is
-;;; data: it is read with `read`, never evaluated.
+;;; data: it is read with `read`, never evaluated. A private overlay's
+;;; private/settings.scm, also data, overrides the values below, e.g.
+;;;   ((font-size . 12) (font-text . "New Computer Modern"))
 
 (define-module (my settings)
   #:use-module (ice-9 match)
   #:use-module (srfi srfi-1)
   #:export (font-text font-code font-ui font-size theme color-paper color-ink
-            keyboard-layouts terminal host-ref))
+            keyboard-layouts terminal host-ref private-ref))
 
-(define font-text "Libertinus Serif")
-(define font-code "Cascadia Code")
-(define font-ui "Iosevka")
-(define font-size 11)
-(define theme 'paper-light)
-;; The paper look: Gliver's tabs, page's picker.
-(define color-paper "#fffff8")
-(define color-ink "#151515")
-(define terminal "foot")
-
-(define host-file
-  ;; Next to this file in the repository, else the copy Guix Home puts in
-  ;; ~/.config/machine (the module itself is then a link into the store, so
-  ;; "next to this file" is the store), else the system's checkout.
+;; A file of this repository: next to this module's folder in a checkout
+;; (system.scm, home.scm, the nested session), else the copy Guix Home puts
+;; in ~/.config/machine (the module itself is then a link into the store,
+;; so "next to this file" is the store).
+(define (machine-file name)
   (let ((here (dirname (dirname (or (current-filename) "./my/settings.scm"))))
         (config (or (getenv "XDG_CONFIG_HOME")
                     (string-append (or (getenv "HOME") "") "/.config"))))
-    (or (find file-exists?
-              (list (string-append here "/host.scm")
-                    (string-append config "/machine/host.scm")
-                    "/etc/machine/host.scm"))
-        "/etc/machine/host.scm")))
+    (find file-exists?
+          (list (string-append here "/" name)
+                (string-append config "/machine/" name)))))
 
-(define host
+(define (read-data name)
   (catch #t
-    (lambda () (call-with-input-file host-file read))
+    (lambda ()
+      (let ((file (machine-file name)))
+        (if file (call-with-input-file file read) '())))
     (lambda _ '())))
+
+(define (lookup alist key default)
+  (match (and (list? alist) (assq key alist))
+    ((_ . value) value)
+    (_ default)))
+
+(define host (read-data "host.scm"))
+(define private (read-data "private/settings.scm"))
 
 (define (host-ref key default)
   "The value of KEY in this machine's host.scm, or DEFAULT."
-  (match (and (list? host) (assq key host))
-    ((_ . value) value)
-    (_ default)))
+  (lookup host key default))
+
+(define (private-ref key default)
+  "The value of KEY in the private overlay's settings.scm, or DEFAULT."
+  (lookup private key default))
+
+(define font-text (private-ref 'font-text "Libertinus Serif"))
+(define font-code (private-ref 'font-code "Cascadia Code"))
+(define font-ui (private-ref 'font-ui "Iosevka"))
+(define font-size (private-ref 'font-size 11))
+(define theme (private-ref 'theme 'paper-light))
+;; The paper look: Gliver's tabs, page's picker, notifications.
+(define color-paper (private-ref 'color-paper "#fffff8"))
+(define color-ink (private-ref 'color-ink "#151515"))
+(define terminal (private-ref 'terminal "foot"))
 
 (define keyboard-layouts (host-ref 'keyboard '("us")))

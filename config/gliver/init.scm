@@ -116,3 +116,11 @@
               (lambda () (close-port s))))))))
 (unless (hubert-running?)
   (hubert-window))
+
+;; A private overlay's additions: ~/.config/gliver/private.scm
+;; (private/config/gliver/private.scm in the checkout), if any.
+(let ((private (string-append (or (getenv "XDG_CONFIG_HOME")
+                                  (string-append (getenv "HOME") "/.config"))
+                              "/gliver/private.scm")))
+  (when (file-exists? private)
+    (load private)))
