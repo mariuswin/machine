@@ -295,7 +295,9 @@ def install(args, workdir):
             f"--disk /dev/vda --user {USER} --full-name 'Test User' --email test@example.org --host machine-test "
             "--timezone Europe/Berlin --keyboard de --password-file /root/password "
             "--passphrase-file /root/luks.key --yes --serial-console --autologin "
-            "> /root/install.log 2>&1; s=$?; tail -60 /root/install.log; (exit $s)",
+            # tee: the serial transcript (install.log on the host) shows the
+            # progress, so a hanging step can be seen while it hangs.
+            "2>&1 | tee /root/install.log; s=${PIPESTATUS[0]}; tail -60 /root/install.log; (exit $s)",
             timeout=args.install_timeout, check=False)
         log(f"install.sh exited with {status} after {int(time.time() - t0)} s")
         if status != 0:
