@@ -103,6 +103,7 @@
 (define public-config
   `(("gliver/init.scm" ,(machine-file "config/gliver/init.scm"))
     ("hubert/init.scm" ,(machine-file "config/hubert/init.scm"))
+    ("hubert/programs.scm" ,(machine-file "config/hubert/programs.scm"))
     ("page/init.scm" ,(machine-file "config/page/init.scm"))
     ("foot/foot.ini" ,foot.ini)
     ("git/config" ,git-config)

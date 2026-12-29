@@ -40,7 +40,7 @@
 ;; Hubert window in the focused container (a new tab there);
 ;; s-S-Return opens foot for full-screen programs; s-b opens a page window
 ;; with its picker (bookmarks, history, a URL or a search). Programs start
-;; from Hubert (Alt+O A).
+;; from Hubert's command palette (config/hubert/programs.scm).
 (define (hubert-window)
   "Open a Hubert window on the home folder, in the focused container."
   (command-run-by-name 'exec "hubert ~"))

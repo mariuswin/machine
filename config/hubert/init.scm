@@ -138,6 +138,11 @@
   '(path message)
   '(marked guix-age volume battery clock))
 
+;; The programs to start from the command palette.
+(let ((programs (config-file "hubert/programs.scm")))
+  (when (file-exists? programs)
+    (load programs)))
+
 ;; The private overlay's additions, if any.
 (let ((private (config-file "hubert/private.scm")))
   (when (file-exists? private)

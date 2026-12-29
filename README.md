@@ -69,7 +69,8 @@ another Hubert window, Super+V and Super+S split the screen (the new half
 opens Hubert), Super+Shift+Return a terminal (foot), Super+B a page window
 with its picker (bookmarks, history, a URL or a search: Ctrl+L there opens
 it again, Ctrl+D bookmarks the page, Ctrl+Shift+P lists page's commands),
-Alt+O A in Hubert starts a program, and Super+Space h ? lists Gliver's
+Ctrl+Shift+P in Hubert starts a program (type its name or what it is:
+"browser", "terminal"; `config/hubert/programs.scm` lists them), and Super+Space h ? lists Gliver's
 keys. The volume and brightness keys work, Print saves the screen and
 Shift+Print a region to `~/pictures/screenshots`; the volume, battery and
 clock are in Hubert's status line. Links and HTML files opened from Hubert (or anything using

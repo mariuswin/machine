@@ -367,7 +367,10 @@ again.
 | Print, Shift+Print | The screen, or a region chosen with the mouse, as a file in `~/pictures/screenshots` (grim, slurp) |
 | Super+Space h ? | Gliver's keys |
 
-The rest are Gliver's defaults. Programs start from Hubert (Alt+O A).
+The rest are Gliver's defaults. Programs start from Hubert's
+command palette: `config/hubert/programs.scm` makes each a command with
+`define-program` (no `.desktop` files); the private overlay adds its own in
+`private.scm`.
 
 Known limit: River keeps the session alive when the window manager
 crashes, but Gliver loses the arrangement on restart. Accept this for now.
