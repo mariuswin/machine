@@ -3,7 +3,7 @@
 ;;; Gliver alone arranges windows: splits, stacks (tabs) and moving
 ;;; between them. Hubert and page only open windows; new ones go into the
 ;;; focused stack (a page link opened with Ctrl+click too). Keys:
-;;; Gliver's defaults (s- is the Super key); s-SPC h ? lists them.
+;;; Gliver's defaults (s- is the Super key); s-slash (Super+/) lists them.
 ;;;
 ;;; The paper look covers the whole screen: no bar, no borders, no gaps at
 ;;; the edges. Side-by-side windows are parted by a one-pixel black line
@@ -52,7 +52,9 @@
 (define-keys *top-map*
   "s-Return"   hubert-window
   "s-S-Return" 'terminal-spawn
-  "s-b"        page-window)
+  "s-b"        page-window
+  ;; One chord for the key list (Gliver's own is the sequence s-space h ?).
+  "s-slash"    'describe-top-map)
 
 ;; Sound through PipeWire (wpctl), instead of Gliver's pactl defaults;
 ;; Hubert's status line shows the volume. Brightness stays Gliver's

@@ -365,9 +365,12 @@ again.
 | Volume keys, mute, microphone mute | `wpctl` (PipeWire) |
 | Brightness keys | `brightnessctl` (Gliver's default) |
 | Print, Shift+Print | The screen, or a region chosen with the mouse, as a file in `~/pictures/screenshots` (grim, slurp) |
-| Super+Space h ? | Gliver's keys |
+| Super+/ | Gliver's keys |
 
-The rest are Gliver's defaults. Programs start from Hubert's
+The rest are Gliver's defaults. `KEYS.md` lists every key of the three
+programs and the modifier grammar they share (one chord per command,
+Shift selects or reverses, Ctrl a bigger unit, Alt moves and goes back,
+Alt+letter a place in Hubert, Super the window manager). Programs start from Hubert's
 command palette: `config/hubert/programs.scm` makes each a command with
 `define-program` (no `.desktop` files); the private overlay adds its own in
 `private.scm`.

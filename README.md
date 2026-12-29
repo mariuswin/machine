@@ -70,8 +70,9 @@ opens Hubert), Super+Shift+Return a terminal (foot), Super+B a page window
 with its picker (bookmarks, history, a URL or a search: Ctrl+L there opens
 it again, Ctrl+D bookmarks the page, Ctrl+Shift+P lists page's commands),
 Ctrl+Shift+P in Hubert starts a program (type its name or what it is:
-"browser", "terminal"; `config/hubert/programs.scm` lists them), and Super+Space h ? lists Gliver's
-keys. The volume and brightness keys work, Print saves the screen and
+"browser", "terminal"; `config/hubert/programs.scm` lists them), and
+Super+/ lists Gliver's keys. [KEYS.md](KEYS.md) has every key of Hubert,
+Gliver and page, and the grammar they share. The volume and brightness keys work, Print saves the screen and
 Shift+Print a region to `~/pictures/screenshots`; the volume, battery and
 clock are in Hubert's status line. Links and HTML files opened from Hubert (or anything using
 `xdg-open`) open in page. The screen is
