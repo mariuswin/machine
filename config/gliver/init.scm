@@ -54,6 +54,30 @@
   "s-S-Return" 'terminal-spawn
   "s-b"        page-window)
 
+;; Sound through PipeWire (wpctl), instead of Gliver's pactl defaults;
+;; Hubert's status line shows the volume. Brightness stays Gliver's
+;; default (brightnessctl; system.scm lets the user write the backlight).
+(define (run command)
+  (lambda () (command-run-by-name 'exec command)))
+
+;; Screenshots are files in ~/pictures/screenshots (grim): Print takes the
+;; screen, Shift+Print a region chosen with the mouse (slurp; Escape
+;; cancels). A notification names the file.
+(define (screenshot region?)
+  (run (string-append
+        "sh -c 'd=\"$HOME/pictures/screenshots\"; mkdir -p \"$d\"; "
+        "f=\"$d/$(date +%Y-%m-%d-%H%M%S).png\"; "
+        (if region? "g=$(slurp) && grim -g \"$g\" \"$f\"" "grim \"$f\"")
+        " && notify-send -a Screenshot \"Screenshot saved\" \"$f\"'")))
+
+(define-keys *top-map*
+  "XF86AudioRaiseVolume" (run "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+")
+  "XF86AudioLowerVolume" (run "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
+  "XF86AudioMute"        (run "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+  "XF86AudioMicMute"     (run "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+  "Print"                (screenshot #f)
+  "S-Print"              (screenshot #t))
+
 ;; Never an empty screen: a new split gets a Hubert window at once; when a
 ;; container's last window closes, the container goes (its neighbour
 ;; takes the space), and when the screen's last window closes, a new
@@ -91,7 +115,18 @@
 (set! *container-tab-indicator-unfocused-active-text-color* paper)
 (container-tab-indicator-enable!)
 
-;; Launcher and palette (s-SPC), and key hints.
+;; Notifications: Gliver is the notification daemon (gleui, started by
+;; gleui-install-all! below), and its popups and messages are paper too:
+;; ink on paper, a hairline frame, the text font.
+(set! *gleui-toast-font* (setting 'font-text "Libertinus Serif"))
+(set! *gleui-toast-font-size* (+ 1 (setting 'font-size 11)))
+(set! *gleui-toast-bg-color* paper)
+(set! *gleui-toast-fg-color* ink)
+(set! *gleui-toast-border-color* ink)
+(set! *gleui-toast-border-width* 1)
+(set! *gleui-toast-border-radius* 0)
+
+;; Launcher and palette (s-SPC), key hints, and the notification daemon.
 (gleui-install-all!)
 (which-key-enable!)
 
