@@ -73,12 +73,23 @@ reads with `chpasswd -e` and deletes, so they never enter the
 world-readable store. The first boot also locks root; the user is in
 `wheel` and uses `sudo`.
 
+The installer also asks for the user's full name and e-mail address (both
+may stay empty), for git. It builds the system from a copy of the
+repository in `/var/lib/machine-checkout`, because the user's home does not
+exist before the first boot; the first boot (`first-boot-checkout` in
+`system.scm`) moves it to `~/machine` and gives it to the user.
+
 ### The repository
 
-The repository lives in `/etc/machine`, owned by root, and is rebuilt with
-`sudo /etc/machine/bin/machine reconfigure` (system and home in one go).
-It doubles as a Guix channel (`.guix-channel`), so another configuration
-can use `(my packages)`.
+The repository is an ordinary git checkout owned by the user, `~/machine`
+(the place is recorded as `checkout` in `host.scm`). Its `bin` folder is on
+`PATH`, so `machine reconfigure` rebuilds system and home in one go: it
+fetches the Guix pinned in `channels.scm` as the user (`guix pull -p
+~/.cache/machine/guix`) and uses `sudo` only to switch, with that Guix's
+`guix system reconfigure`. Root fetches nothing and owns nothing in the
+checkout. Run as root (a rescue shell), `machine reconfigure` falls back to
+`guix time-machine`. The repository doubles as a Guix channel
+(`.guix-channel`), so another configuration can use `(my packages)`.
 
 ```
 schemium/
@@ -86,7 +97,9 @@ schemium/
 ├── system.scm             kernel, disks, users, greetd, services
 ├── home.scm               packages, services, config files (Guix Home)
 ├── install.sh             the installer
-├── bin/machine            reconfigure, build, update, rollback
+├── bin/
+│   ├── machine            reconfigure, build, update, rollback
+│   └── dev                a command in a project's Guix environment
 ├── my/
 │   ├── settings.scm       fonts, colours, terminal, keyboard
 │   ├── packages.scm       gliver, page, hubert
@@ -100,17 +113,53 @@ schemium/
 │   └── page/init.scm
 ├── tools/                 the generators
 ├── tests/vm/              the install test in QEMU
-└── host.scm, disk.scm     this machine only, written by install.sh
+├── host.scm, disk.scm     this machine only, written by install.sh
+└── private/               the private overlay, a repository of its own
 ```
 
 Planned: `sys/kinds.scm` (search, actions, the built-in kinds) and the sys
 package; the configuration of mbsync, msmtp and notmuch, generated from
 Guile because those programs have their own formats.
 
-`host.scm` holds what differs between machines: host name, user, time
-zone, locale, keyboard, and `(libre . #t)` to opt out of nonfree firmware.
-It is data, read with `read` by `system.scm` and by `(my settings)`
-through `host-ref`; `install.sh` writes it with Guile's `write`.
+`host.scm` holds what differs between machines: host name, user, the
+user's full name and e-mail, the checkout's place, time zone, locale,
+keyboard, and `(libre . #t)` to opt out of nonfree firmware. It is data,
+read with `read` by `system.scm` and by `(my settings)` through `host-ref`;
+`install.sh` writes it with Guile's `write`.
+
+### Public and private
+
+The repository is public, paper look included, and works fully on its own.
+Everything that concerns only one person stays out of it, in two places
+that are not in its git:
+
+- `host.scm`, per machine: name, e-mail, user, host.
+- `private/`, the private overlay: a git repository of its own inside the
+  checkout (ignored by the public one; it may also be a link to a clone
+  elsewhere), the same on every machine of that person. Every part of it is
+  optional:
+
+```
+private/
+├── home.scm       a list of Guix Home services, appended to home.scm's
+│                  (packages, files in ~, environment variables)
+├── system.scm     a list of system services, appended to system.scm's
+├── settings.scm   data, overrides (my settings): ((font-size . 12) ...)
+└── config/        files linked into ~/.config at the same paths;
+    ├── hubert/private.scm   loaded at the end of Hubert's init.scm
+    ├── gliver/private.scm   loaded at the end of Gliver's init.scm
+    └── page/private.scm     loaded at the end of page's init.scm
+```
+
+The overlay uses only existing mechanisms: Guix services (rule 1: Guix
+Home stays the one owner of the home), `load` of a Guile file, data read
+with `read` (rule 3). A file in `private/config/` with the same name as a
+public one replaces it (`private/config/git/config`, for example). Errors
+in the overlay stop `machine reconfigure`, as errors in the public files
+do. Personal paths (a checkout of one's own projects), account settings,
+per-site rules and extra programs belong there; secrets do not (rule 4:
+they stay in passage). The overlay of this machine's author, for example,
+loads Schemer, the assistant, from a local checkout.
 
 ### Kernel and firmware
 
@@ -124,25 +173,27 @@ Wi-Fi has none in linux-libre). `install.sh --libre` or `(libre . #t)` in
 ### Shared settings
 
 `my/settings.scm` is imported by every Guile program, so a font or colour
-is set once:
+is set once (each value can be overridden by the private overlay's
+`settings.scm`, through `private-ref`):
 
 ```scheme
 (define-module (my settings)
   #:export (font-text font-code font-ui font-size theme color-paper color-ink
-            keyboard-layouts terminal host-ref))
+            keyboard-layouts terminal host-ref private-ref))
 
-(define font-text "Libertinus Serif")
-(define font-code "Cascadia Code")
-(define font-ui "Iosevka")
-(define font-size 11)
-(define theme 'paper-light)
-(define color-paper "#fffff8")
-(define color-ink "#151515")
-(define terminal "foot")
+(define font-text (private-ref 'font-text "Libertinus Serif"))
+(define font-code (private-ref 'font-code "Cascadia Code"))
+(define font-ui (private-ref 'font-ui "Iosevka"))
+(define font-size (private-ref 'font-size 11))
+(define theme (private-ref 'theme 'paper-light))
+(define color-paper (private-ref 'color-paper "#fffff8"))
+(define color-ink (private-ref 'color-ink "#151515"))
+(define terminal (private-ref 'terminal "foot"))
 ```
 
-Guix Home puts a copy of it and of `host.scm` in `~/.config/machine` and
-adds that folder to `GUILE_LOAD_PATH`. Programs must start without it:
+Guix Home puts a copy of it, of `host.scm`, of the overlay's
+`settings.scm` and of `channels.scm` in `~/.config/machine` and adds that
+folder to `GUILE_LOAD_PATH`. Programs must start without it:
 they import it with `(false-if-exception (resolve-interface '(my
 settings)))` and fall back to their own defaults. Guix Home also links the
 files in `config/` into `~/.config`.
@@ -155,7 +206,7 @@ files in `config/` into `~/.config`.
 | Hubert | Pinned to a commit in `my/packages.scm` | Rust dependencies (`my/rust-crates.scm`), Rust 1.100 (`my/rust.scm`), tree-sitter grammars (`my/helix-grammars.scm`) |
 | page | Pinned to a commit in `my/packages.scm` | Copied from `guix.scm` in page's repository |
 | sys | Not yet | A small Guile package |
-| foot, pass-age, xdg-utils, WebKitGTK, G-Golf, isync, notmuch | In Guix | None |
+| foot, pass-age, xdg-utils, WebKitGTK, G-Golf, isync, notmuch, PipeWire, grim, slurp, brightnessctl | In Guix | None |
 
 Use one Guile version for everything (`guile-3.0`). Compiled `.go` files
 are tied to it, and mixing versions causes slow recompiling or load
@@ -183,12 +234,63 @@ Hubert's build needs more than Guix gives:
 ### The session
 
 greetd shows a text login prompt (agreety) on virtual terminal 7 and then
-runs `dbus-run-session river -c gliver-loop` inside a login shell, so Guix
-Home's environment is set. `gliver-loop`, a small Guile program in
-`system.scm`, starts Gliver again while River's socket exists. The system
-also runs xdg-desktop-portal with its wlr backend (Hubert's file dialogs,
-screen sharing) and swaylock through the screen-locker service, because
-Gliver has no locker.
+runs `river -c gliver-loop` inside a login shell, so Guix Home's
+environment is set and its Shepherd started. `gliver-loop`, a small Guile
+program in `system.scm`, starts Gliver again while River's socket exists.
+The system also runs xdg-desktop-portal with its wlr backend (Hubert's file
+dialogs, screen sharing) and swaylock through the screen-locker service,
+because Gliver has no locker.
+
+The user's Shepherd (Guix Home) runs the session's services:
+
+- D-Bus (`home-dbus-service-type`): one session bus for the desktop and
+  PipeWire. The session waits up to five seconds for its socket and starts
+  a bus of its own (`dbus-run-session`) only without it. Gliver exports
+  `WAYLAND_DISPLAY` to it, so programs D-Bus starts (the portals) reach
+  the screen.
+- Sound (`home-pipewire-service-type`): PipeWire, WirePlumber and
+  PipeWire's PulseAudio server. Gliver's volume keys run `wpctl`;
+  Hubert's status line shows the volume.
+- The SSH agent (`home-ssh-agent-service-type`), with `SSH_AUTH_SOCK` set;
+  `ssh-add` adds a key for the session.
+
+Notifications are Gliver's own popups (its gleui notification daemon owns
+`org.freedesktop.Notifications`), drawn in the paper look like Gliver's
+other messages: ink on paper, a hairline frame, `font-text`
+(`config/gliver/init.scm`). `notify-send` sends one from a script.
+
+Brightness keys run `brightnessctl` (Gliver's defaults); its udev rule, installed by
+`system.scm`, lets the `video` group, which the user is in, write the
+backlight.
+
+The home's folders are lowercase, and only the ones in use exist:
+`~/downloads` (page, and the XDG download folder for everything else),
+`~/pictures` (screenshots go to `~/pictures/screenshots`) and `~/music`.
+Guix Home writes `~/.config/user-dirs.dirs`; the other XDG folders point at
+the home folder, which turns them off.
+
+Git reads `~/.config/git/config`, written by Guix Home from `host.scm`
+(`user.name`, `user.email`) with `core.editor` set to `hubert --wait`,
+which `EDITOR` and `VISUAL` are too. `git config --global` still works: it
+writes `~/.gitconfig`, which git reads after that file.
+
+### Project environments
+
+A project describes its tools in a `manifest.scm` or a `guix.scm`, as
+Guix expects, and `guix shell` in its folder loads them (once the folder
+is authorized). `dev` (`bin/dev`, on `PATH`) adds only what is missing:
+
+- `dev COMMAND` runs one command in the environment of the project you
+  are in (the nearest folder upwards with either file; plain `dev` opens
+  bash). It passes the file to `guix shell` itself (`-m manifest.scm`, or
+  `-D -f guix.scm`), so nothing has to be authorized.
+- An empty file `.fhs` in the project marks one whose programs expect a
+  usual Linux system: npm packages with prebuilt binaries, such as
+  Cloudflare's workerd, need `/lib64`, which plain `guix shell` does not
+  give. `dev` then runs a container with a file system hierarchy
+  (`guix shell -C -N -F`), the network, the project folder, and bash,
+  coreutils and certificates. Each line in `.fhs` is one more `guix shell`
+  option, such as `--share=~/.npm` for npm's cache.
 
 ### Nested on another desktop
 
@@ -196,9 +298,9 @@ On a machine with Nix instead of Guix, `nix run .#nested` (`flake.nix`,
 `tools/nested.sh`) opens the session as one window of the running Wayland
 desktop. River runs as a window, Gliver arranges the windows inside it with
 `config/gliver/init.scm`, and Hubert and page run from their checkouts
-(`~/Sync/Code/hubert`, built with `cargo build --release`, and
-`~/Sync/Code/page`). Hubert uses this instead of tabs and splits of its
-own.
+next to this one (`../hubert`, built with `cargo build --release`, and
+`../page`; `HUBERT_DIR` and `PAGE_DIR` choose others). Hubert uses this
+instead of tabs and splits of its own.
 
 - The flake builds Gliver from the same commit as `my/packages.scm`, with
   River and Guile-Cairo from nixpkgs.
@@ -248,6 +350,9 @@ again.
 | Super+Shift+Return | foot, for full-screen programs |
 | Super+B | A page window with its picker |
 | Super+V, Super+S | Split (the new half opens Hubert) |
+| Volume keys, mute, microphone mute | `wpctl` (PipeWire) |
+| Brightness keys | `brightnessctl` (Gliver's default) |
+| Print, Shift+Print | The screen, or a region chosen with the mouse, as a file in `~/pictures/screenshots` (grim, slurp) |
 | Super+Space h ? | Gliver's keys |
 
 The rest are Gliver's defaults. Programs start from Hubert (Alt+O A).
@@ -275,30 +380,42 @@ machine, can use Guix's own modules, and can run Gash once that is ready.
   and the rest.
 
 On this machine Hubert uses its paper flavour (`config/hubert/init.scm`)
-with one change: a status line (clock, battery) instead of the running
-head, because Gliver shows no bar. A `tick` hook moves the clock every ten
-seconds without input.
+with one change: a status line instead of the running head, because
+Gliver shows no bar. Its segments, from the right: the clock, the battery,
+the volume, and, once the Guix pin is older than 30 days, a reminder such
+as "Guix 45 days old" (time for `machine update`). A `tick` hook moves the
+clock every ten seconds without input.
 
-The same file loads the assistant, Schemer, from `~/Sync/Code/schemer` when
-that checkout exists (Alt+A asks). Its key comes from KeePassXC or
-`ZAI_API_KEY`; the machine has neither yet, so on Schemium the key has to
-come from passage before the assistant works there.
+- A segment must not wait, so the volume comes from `wpctl get-volume`
+  run as a child process, again whenever `pactl subscribe` reports a
+  change of an output, and on every tick.
+- The pin's date is the line `;; Guix commit of 2026-12-23` in
+  `channels.scm`, which `machine update` keeps (it fetches the one commit
+  object to learn its date). Hubert reads the copy Guix Home installed, so
+  the reminder goes once the machine runs the newer Guix.
 
-Until the switch, Hubert is configured on another machine in this file:
-`~/.config/hubert/init.scm` and `~/.config/page/init.scm` there are links
-to `config/hubert/init.scm` and `config/page/init.scm` in this checkout,
-and the nested session reads Gliver's config from it. Everything set there
-is what Schemium installs. Guix Home links only `init.scm` from
-`config/hubert/`; a second file loaded from it needs its own line in
-`home.scm`.
+The assistant, Schemer, is not part of the public configuration: a private
+overlay loads it (its `config/hubert/private.scm`).
 
-### Planned: one process, many windows
+On a computer that is not Schemium, Hubert can be configured from a
+checkout of this repository: link `~/.config/hubert/init.scm` (and
+`private.scm`, `~/.config/page/init.scm`) to the files in it, as the nested
+session reads Gliver's config from it. Guix Home links only `init.scm`
+from `config/hubert/`; a second public file loaded from it needs its own
+line in `home.scm`.
 
-Today each Super+Return starts another Hubert process.
+### One process, many windows
+
+Hubert runs one process per display. It listens on
+`$XDG_RUNTIME_DIR/hubert-$WAYLAND_DISPLAY.sock`, and a later `hubert FILE`
+on the same display hands the file to it, which opens a window
+(`--standalone` starts a process of its own instead). Super+Return and a
+new split therefore cost a window, not a process.
+
+Planned:
 
 - Each window shows one view of one buffer. Cursor, selection and scroll
   position belong to the view; text and undo belong to the buffer.
-- `hubert FILE` hands the file to the running process, which opens a window.
 - To split, open another window on the same buffer. Gliver places it.
 - Several folder views can be open at once.
 - Pickers, completion and dialogs stay inside the window.
@@ -404,7 +521,8 @@ libraries), GTK 4 and WebKitGTK 6.0. Nothing available fitted as it was:
   kind; page has no history view of its own.
 - Bookmark: Ctrl+D writes a file to `~/marks`. Its folders are your
   bookmark folders.
-- Downloads go to `~/downloads` as ordinary files.
+- Downloads go to `~/downloads` as ordinary files (also the XDG download
+  folder, so other programs save there too).
 - page is the default browser: Guix Home's
   `home-xdg-mime-applications-service-type` writes `~/.config/mimeapps.list`
   (http, https and HTML to `page.desktop`, which page installs), so
@@ -622,7 +740,7 @@ Each step is useful alone, and the riskiest questions come early.
 |---|---|---|---|
 | 1 | Guix machine with River, Gliver, a browser and a terminal | You work in it for a week | Built; the week is open |
 | 2 | Hubert on Guile, one window | Existing tests pass, scrolling meets 120 Hz, start-up within 100 ms of the Chez version | Done, packaged here |
-| 3 | Hubert with many windows | Two windows edit one buffer, arranged by Gliver | Open |
+| 3 | Hubert with many windows | Two windows edit one buffer, arranged by Gliver | One process with many windows; one buffer in two windows open |
 | 4 | Shell buffer running Bash | You do a week's work in it and open the terminal only for full-screen programs | Open |
 | 5 | Kinds and q, with files, notes and bookmarks | One picker finds all three, and rename works from a list | First q in Hubert's repository |
 | 6 | Password kind, copying to the clipboard | No secret appears in search results or on disk | passage installed |

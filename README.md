@@ -10,8 +10,8 @@ whole computer with [GNU Guix](https://guix.gnu.org), runs
 [River](https://codeberg.org/river/river) with the
 [Gliver](https://codeberg.org/ebeem/gliver) window manager, and carries
 [Hubert](https://github.com/mariuswin/hubert) (editor and folders, later
-the shell) with [Schemer](https://github.com/mariuswin/schemer) (the
-assistant inside Hubert, loaded from a local checkout for now) and
+the shell; the assistant [Schemer](https://github.com/mariuswin/schemer)
+can be loaded into it from a private overlay, see below) and
 [page](https://github.com/mariuswin/page) (the browser); kinds (one search
 over notes, mail, music, bookmarks and passwords) come next. How it is
 built is in [DESIGN.md](DESIGN.md).
@@ -24,14 +24,15 @@ built is in [DESIGN.md](DESIGN.md).
 > [nonguix](https://gitlab.com/nonguix/nonguix), so Wi-Fi, graphics and
 > the rest work on ordinary hardware, and it trusts nonguix's substitute
 > server for them. To opt out, install with `sh install.sh --libre` (or set
-> `(libre . #t)` in `/etc/machine/host.scm` and reconfigure): Guix's free
+> `(libre . #t)` in `~/machine/host.scm` and reconfigure): Guix's free
 > kernel, linux-libre, and no firmware blobs. The nonguix channel is still
 > fetched then, but nothing from it is used.
 
 **Status: build step 1 of 9.** A Guix System with full-disk encryption,
 River and Gliver started from a login manager, foot as the terminal, page
 as the browser (IceCat beside it until page has done a week), the fonts of
-the shared settings, portals and a screen locker, and Hubert. Not yet:
+the shared settings, portals and a screen locker, sound (PipeWire),
+notifications, screenshots, an SSH agent, and Hubert. Not yet:
 kinds and q, the password, mail and music kinds.
 
 ## Install
@@ -45,16 +46,18 @@ guix shell curl nss-certs -- curl -fsSLO https://raw.githubusercontent.com/mariu
 sh install.sh
 ```
 
-It asks for the disk, a login name, the host name, the time zone, the
-keyboard layout, the user's password and the disk passphrase, shows the disk
-and asks once more before erasing it. Then it:
+It asks for the disk, a login name, your full name and e-mail address (for
+git; both may stay empty), the host name, the time zone, the keyboard
+layout, the user's password and the disk passphrase, shows the disk and
+asks once more before erasing it. Then it:
 
 1. partitions the disk with [parti](https://github.com/mariuswin/parti):
    an EFI system partition (or a BIOS boot partition) and a LUKS2 volume
    holding btrfs with the subvolumes `@root` and `@home`;
-2. copies this repository to `/etc/machine` and writes two files for this
-   machine beside it: `host.scm` (host name, user, time zone, keyboard;
-   plain data) and `disk.scm` (the disk, for parti);
+2. copies this repository to the new system and writes two files for this
+   machine beside it: `host.scm` (host name, user, name and e-mail, time
+   zone, keyboard; plain data) and `disk.scm` (the disk, for parti); the
+   first boot moves the copy to `~/machine`, owned by the user;
 3. runs `guix system init` with the Guix revision pinned in `channels.scm`,
    through `guix time-machine`, which also sets up the user's home (Guix
    Home).
@@ -67,7 +70,9 @@ opens Hubert), Super+Shift+Return a terminal (foot), Super+B a page window
 with its picker (bookmarks, history, a URL or a search: Ctrl+L there opens
 it again, Ctrl+D bookmarks the page, Ctrl+Shift+P lists page's commands),
 Alt+O A in Hubert starts a program, and Super+Space h ? lists Gliver's
-keys. Links and HTML files opened from Hubert (or anything using
+keys. The volume and brightness keys work, Print saves the screen and
+Shift+Print a region to `~/pictures/screenshots`; the volume, battery and
+clock are in Hubert's status line. Links and HTML files opened from Hubert (or anything using
 `xdg-open`) open in page. The screen is
 never empty: when the last window closes, Hubert opens again. The root account is locked; the user
 may use `sudo`.
@@ -75,18 +80,30 @@ may use `sudo`.
 Every question has an option (`sh install.sh --help`), for example:
 
 ```sh
-sh install.sh --disk /dev/nvme0n1 --user anna --host lap \
-  --timezone Europe/Berlin --keyboard de
+sh install.sh --disk /dev/nvme0n1 --user anna --full-name 'Anna Example' \
+  --email anna@example.org --host lap --timezone Europe/Berlin --keyboard de
 ```
 
 ## Changing the machine
 
-Everything is in `/etc/machine`. Edit, then build and switch:
+Everything is in `~/machine`, a git checkout of yours. Edit, then build
+and switch (its `bin` is on `PATH`):
 
 ```sh
-sudo /etc/machine/bin/machine reconfigure   # system and home in one go
-/etc/machine/bin/machine update             # newer Guix and parti in channels.scm
-sudo /etc/machine/bin/machine rollback      # back to the previous generation
+machine reconfigure   # system and home in one go; asks for sudo to switch
+machine update        # newer Guix, parti and nonguix in channels.scm
+machine rollback      # back to the previous generation
+```
+
+Hubert's status line says "Guix 45 days old" once the pinned Guix is older
+than a month: time for `machine update` and `machine reconfigure`.
+
+A machine installed before the checkout moved has it in `/etc/machine`,
+owned by root. Move it once, then add `(checkout . "/home/anna/machine")`
+to its `host.scm` and reconfigure:
+
+```sh
+sudo mv /etc/machine ~/machine && sudo chown -R "$USER:users" ~/machine
 ```
 
 | File | Holds |
@@ -105,10 +122,52 @@ sudo /etc/machine/bin/machine rollback      # back to the previous generation
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
 | `bin/machine` | reconfigure, build, update, rollback |
+| `bin/dev` | A command in the project's Guix environment (see below) |
+| `private/` | Your private overlay, not in git (see below) |
 | `tests/vm/` | The install test in QEMU |
 
 The repository is also a Guix channel (`.guix-channel`), so another
 configuration can use `(my packages)`.
+
+## Your own things: the private overlay
+
+This repository is public and complete without anything of yours. What
+concerns only you (your name and e-mail are already in `host.scm`) goes in
+`~/machine/private/`, a git repository of your own that this one ignores.
+Every file in it is optional:
+
+| File | Does |
+|---|---|
+| `private/home.scm` | A list of Guix Home services, added to `home.scm`'s: more programs, files in your home, environment variables |
+| `private/system.scm` | A list of system services, added to `system.scm`'s |
+| `private/settings.scm` | Data overriding `(my settings)`, e.g. `((font-size . 12))` |
+| `private/config/…` | Files linked into `~/.config` at the same paths; one with a public file's name replaces it |
+| `private/config/hubert/private.scm` | Loaded at the end of Hubert's `init.scm` (likewise `gliver/private.scm`, `page/private.scm`) |
+
+For example, a `private/home.scm` with two more programs:
+
+```scheme
+(use-modules (gnu home services) (gnu packages))
+(list (simple-service 'my-programs home-profile-service-type
+                      (specifications->packages '("keepassxc" "mpv"))))
+```
+
+Keep it with `git init` there and a private remote; on a new machine,
+`git clone` it into `~/machine/private` and run `machine reconfigure`.
+
+## Project environments
+
+Guix loads a project's `manifest.scm` or `guix.scm` with `guix shell`.
+`dev` runs a command in it from anywhere in the project, without
+authorizing the folder:
+
+```sh
+dev make test        # in the project's environment
+dev                  # bash in it
+touch .fhs           # mark a project that needs /lib64 (npm, workerd)
+echo '--share=~/.npm' >> .fhs
+dev npx wrangler dev # now in a container with a usual file system layout
+```
 
 ## How the session runs
 
@@ -122,7 +181,7 @@ its own defaults if that fails.
 
 On another Linux desktop with Nix (Hyprland, for example) the session runs
 as one window: `nix run .#nested` from this checkout, with Hubert built in
-`~/Sync/Code/hubert`. See [DESIGN.md](DESIGN.md#nested-on-another-desktop).
+a checkout next to it (`../hubert`). See [DESIGN.md](DESIGN.md#nested-on-another-desktop).
 
 The passwords typed during installation are hashed on the installer and set
 at the first boot from a root-only file that is then deleted; they never
