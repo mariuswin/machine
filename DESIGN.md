@@ -279,6 +279,19 @@ with one change: a status line (clock, battery) instead of the running
 head, because Gliver shows no bar. A `tick` hook moves the clock every ten
 seconds without input.
 
+The same file loads the assistant, Schemer, from `~/Sync/Code/schemer` when
+that checkout exists (Alt+A asks). Its key comes from KeePassXC or
+`ZAI_API_KEY`; the machine has neither yet, so on Schemium the key has to
+come from passage before the assistant works there.
+
+Until the switch, Hubert is configured on another machine in this file:
+`~/.config/hubert/init.scm` and `~/.config/page/init.scm` there are links
+to `config/hubert/init.scm` and `config/page/init.scm` in this checkout,
+and the nested session reads Gliver's config from it. Everything set there
+is what Schemium installs. Guix Home links only `init.scm` from
+`config/hubert/`; a second file loaded from it needs its own line in
+`home.scm`.
+
 ### Planned: one process, many windows
 
 Today each Super+Return starts another Hubert process.

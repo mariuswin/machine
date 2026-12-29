@@ -1,4 +1,5 @@
-;;; Hubert: ~/.config/hubert/init.scm (linked there by Guix Home).
+;;; Hubert: ~/.config/hubert/init.scm (linked there by Guix Home; on
+;;; another machine, link it to this file by hand).
 ;;;
 ;;; The paper flavour is the machine's look. Hubert is the whole screen,
 ;;; so the machine's status (clock, battery) sits in Hubert's status line
@@ -35,3 +36,13 @@
 (set-status-line! 'dired
   '(path message)
   '(marked battery clock))
+
+;; The assistant (Schemer, ~/Sync/Code/schemer): Alt+A asks, the chat is
+;; the page *agent*. Its key comes from KeePassXC or ZAI_API_KEY, never from
+;; this file. Hubert starts without it when the checkout is missing.
+(let ((agent (string-append (getenv "HOME")
+                            "/Sync/Code/schemer/hubert/agent.scm")))
+  (when (file-exists? agent)
+    (load agent)
+    (set-option! 'agent-provider 'zai)      ; or 'redpill, 'openai
+    (bind! global-map "Alt+KeyA" 'agent-ask)))

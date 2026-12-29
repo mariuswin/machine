@@ -6,7 +6,7 @@
 #   SCHEMIUM_DIR  this repository (default: ~/Sync/Code/schemium, else the
 #                 copy in the store); config/gliver/init.scm and (my settings)
 #                 are read from here, so s-S-r reloads your edits
-#   HUBERT_DIR    Hubert's checkout, built with `cargo build --release`
+#   HUBERT_DIR    Hubert's checkout, used when no `hubert` is on PATH
 #                 (default: ~/Sync/Code/hubert)
 #   PAGE_DIR      page's checkout (default: ~/Sync/Code/page)
 #
@@ -37,11 +37,15 @@ cat > "$bin/dbus-update-activation-environment" <<'EOF'
 exit 1
 EOF
 
-# Hubert's binary needs the libraries of its dev shell (GPUI dlopens
-# Vulkan, Wayland, xkb) and helix's grammars. Asked once per session; every
-# window then starts at once.
+# Hubert: the one its installer put on PATH (scripts/install.sh, which
+# keeps it up to date), else a build in the checkout. That build needs the
+# libraries of Hubert's dev shell (GPUI dlopens Vulkan, Wayland, xkb) and
+# helix's grammars; they are asked once per session, so every window then
+# starts at once.
 rm -f "$bin/hubert"
-if [ -x "$hubert_dir/target/release/hubert" ]; then
+if command -v hubert >/dev/null; then
+  echo "schemium-nested: Hubert from $(command -v hubert)" >&2
+elif [ -x "$hubert_dir/target/release/hubert" ]; then
   echo "schemium-nested: reading Hubert's dev shell ..." >&2
   # shellcheck disable=SC2016 # expanded inside the dev shell
   env_lines=$(nix develop "$hubert_dir" -c sh -c \
@@ -54,8 +58,7 @@ LD_LIBRARY_PATH='$ld_path' HELIX_RUNTIME='$helix' exec '$hubert_dir/target/relea
 EOF
   chmod +x "$bin/hubert"
 else
-  echo "schemium-nested: no $hubert_dir/target/release/hubert;" \
-       "build it with: cd $hubert_dir && nix develop -c cargo build --release" >&2
+  echo "schemium-nested: no Hubert; install it with $hubert_dir/scripts/install.sh" >&2
 fi
 
 rm -f "$bin/page"
