@@ -6,8 +6,11 @@
 ;;; Two files next to this one belong to one machine and are not in git;
 ;;; install.sh writes them:
 ;;;   host.scm  data, read with `read`: host name, user, time zone, keyboard,
-;;;             and (libre . #t) for Guix's free kernel without firmware
+;;;             the user's name and e-mail, where the checkout lives, and
+;;;             (libre . #t) for Guix's free kernel without firmware
 ;;;   disk.scm  the disks, described for parti (file systems, LUKS, boot)
+;;; A private overlay (private/, its own repository) may add system services
+;;; in private/system.scm, a list appended to the ones below.
 
 (use-modules (gnu)
              (gnu services guix)
@@ -19,7 +22,7 @@
              (nongnu system linux-initrd)
              (my packages))
 (use-service-modules base desktop shepherd xorg)
-(use-package-modules admin bash glib linux window-management zig-xyz)
+(use-package-modules admin base bash glib linux window-management zig-xyz)
 
 ;; This folder. Guix gives loaded files a name; under a plain `load` there
 ;; is none, and the folder is the current one (bin/machine changes to it).
@@ -67,15 +70,21 @@
            (loop))))))
 
 ;; The session greetd starts after login: a login shell (so Guix Home's
-;; environment is set), a D-Bus session bus, River, and Gliver inside it.
+;; environment is set), River, and Gliver inside it. The session bus is
+;; Guix Home's (home-dbus-service-type, shared with PipeWire), which the
+;; login shell's Shepherd starts; without it, a bus of the session's own.
 (define desktop-session
   (greetd-user-session
    (command (file-append bash "/bin/bash"))
    (command-args
     (list "-l" "-c"
-          #~(string-append "exec " #$(file-append dbus "/bin/dbus-run-session")
-                           " -- " #$(file-append river "/bin/river")
-                           " -c " #$gliver-loop)))
+          #~(string-append
+             "bus=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus\"; i=0; "
+             "while [ ! -S \"$bus\" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done; "
+             "river=" #$(file-append river "/bin/river") " loop=" #$gliver-loop "; "
+             "if [ -S \"$bus\" ]; then exec \"$river\" -c \"$loop\"; "
+             "else exec " #$(file-append dbus "/bin/dbus-run-session")
+             " -- \"$river\" -c \"$loop\"; fi")))
    (xdg-session-type "wayland")))
 
 ;; Passwords chosen during installation are set at the first boot, from a
@@ -100,6 +109,37 @@
                    (system* #$(file-append shadow "/bin/passwd") "-l" "root")
                    (delete-file file))
                  #t)))))))
+
+;; The repository belongs to the user (rule 5: git and the rest work on
+;; it as on any folder). install.sh leaves it in /var/lib/machine-checkout,
+;; because the home does not exist before the first boot; this moves it to
+;; `checkout` in host.scm and hands it to the user.
+(define first-boot-checkout
+  (simple-service
+   'first-boot-checkout shepherd-root-service-type
+   (list (shepherd-service
+          (provision '(first-boot-checkout))
+          (requirement '(file-systems user-homes))
+          (one-shot? #t)
+          (start
+           #~(lambda _
+               (let ((from "/var/lib/machine-checkout")
+                     (to #$(host-ref 'checkout #f)))
+                 (when (and to (file-exists? from) (not (file-exists? to)))
+                   (system* #$(file-append coreutils "/bin/mv") from to)
+                   (system* #$(file-append coreutils "/bin/chown") "-R"
+                            #$(string-append user ":users") to))
+                 #t)))))))
+
+;; Backlight: brightnessctl's udev rule lets the video group (the user is
+;; in it) write the brightness; Gliver's brightness keys run brightnessctl.
+(define backlight
+  (udev-rules-service 'brightnessctl brightnessctl))
+
+;; A private overlay's system services (private/system.scm, a list).
+(define private-services
+  (let ((file (string-append here "/private/system.scm")))
+    (if (file-exists? file) (load file) '())))
 
 (operating-system
   (host-name (host-ref 'host-name "machine"))
@@ -130,7 +170,8 @@
                 (supplementary-groups '("wheel" "netdev" "audio" "video" "input")))
                %base-user-accounts))
 
-  (packages (append (specifications->packages '("btrfs-progs" "cryptsetup" "git"))
+  (packages (append (specifications->packages
+                     '("btrfs-progs" "cryptsetup" "git" "brightnessctl"))
                     %base-packages))
 
   (services
@@ -157,7 +198,10 @@
                (using-setuid? #f)))
      (service guix-home-service-type
               `((,user ,(load (string-append here "/home.scm")))))
-     first-boot-passwords)
+     first-boot-passwords
+     first-boot-checkout
+     backlight)
+    private-services
     (modify-services %desktop-services
       (delete gdm-service-type)
       (guix-service-type config => (if libre? config
