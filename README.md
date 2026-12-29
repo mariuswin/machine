@@ -10,9 +10,11 @@ whole computer with [GNU Guix](https://guix.gnu.org), runs
 [River](https://codeberg.org/river/river) with the
 [Gliver](https://codeberg.org/ebeem/gliver) window manager, and carries
 [Hubert](https://github.com/mariuswin/hubert) (editor and folders, later
-the shell) and [page](https://github.com/mariuswin/page) (the browser);
-kinds (one search over notes, mail, music, bookmarks and passwords) come
-next. How it is built is in [DESIGN.md](DESIGN.md).
+the shell) with [Schemer](https://github.com/mariuswin/schemer) (the
+assistant inside Hubert, loaded from a local checkout for now) and
+[page](https://github.com/mariuswin/page) (the browser); kinds (one search
+over notes, mail, music, bookmarks and passwords) come next. How it is
+built is in [DESIGN.md](DESIGN.md).
 
 > **Experimental.** The installer erases the disk you give it. Try it in a
 > virtual machine first (see [Testing](#testing)).
