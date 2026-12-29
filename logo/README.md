@@ -4,8 +4,8 @@ Schemium is drawn as a chemical element, the way a periodic table prints
 one: a tile with the atomic number, the symbol, the name and the atomic
 mass. The symbol is the Scheme file ending.
 
-- **Symbol `Scm`** (concept B: `.scm`): what every file of this machine
-  ends with, from `system.scm` to `home.scm`.
+- **Symbol `.scm`** (concept B, the primary logo): what every file of this
+  machine ends with, from `system.scm` to `home.scm`.
 - **Number 75**: Scheme was born in 1975.
 - **Mass 349**: MIT AI Memo 349, *Scheme: An Interpreter for Extended
   Lambda Calculus* (Sussman and Steele, December 1975), where it was first
@@ -23,15 +23,15 @@ software, and sits under the repository's licence.
 
 | | Concept | Symbol | Look |
 |---|---|---|---|
-| **A** (primary) | `a-tile/`: the element tile | `Scm` in Libertinus Serif | outlined square, number top left, mass top right, name below |
-| B | `b-file/`: the file | `.scm` in Cascadia Code | solid square, letters cut out, number top left |
+| A | `a-tile/`: the element tile | `Scm` in Libertinus Serif | outlined square, number top left, mass top right, name below |
+| **B** (primary) | `b-file/`: the file | `.scm` in Cascadia Code | solid square, letters cut out, number top left |
 | C | `c-list/`: the list | `Scm` in Libertinus Sans | the tile's sides are a Lisp's parentheses: `(Scm)` |
 
-**A is the primary logo**: it is unmistakably an element tile, carries
-number, mass and name, and its thin frame and serif fit the institutional,
-restrained direction. B is the strongest at 16 to 32 pixels and suits a
-terminal or code context (GitHub avatar, boot splash); C is the most
-playful.
+**B is the primary logo**: the user chose the `.scm` symbol — the Scheme
+file ending, in Cascadia Code — as the mark. It is also the strongest at
+16 to 32 pixels and suits a terminal or code context (GitHub avatar, boot
+splash). A is the classic element tile with the `Scm` symbol; C is the
+most playful.
 
 Previews of every file on light and dark backgrounds, with the icon at 64,
 32 and 16 pixels: `preview/a-tile.png`, `preview/b-file.png`,

@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="logo/a-tile/schemium-tile-dark.svg">
-  <img src="logo/a-tile/schemium-tile-light.svg" alt="Schemium: element tile with the symbol Scm, number 75, mass 349" width="120">
+  <source media="(prefers-color-scheme: dark)" srcset="logo/b-file/schemium-tile-dark.svg">
+  <img src="logo/b-file/schemium-tile-light.svg" alt="Schemium: element tile with the symbol .scm, number 75, mass 349" width="120">
 </picture>
 
 # schemium
