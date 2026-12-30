@@ -49,9 +49,16 @@ guix shell keepassxc age pass-age guile -- \
 
 * 3. The SSH key
 
-KeePassXC keeps the private key as an attachment of an entry. Find the
-entry and the attachment's name, then write it to =~/.ssh= (readable only
-by you):
+KeePassXC keeps the private key as an attachment of an entry. One
+command writes every key its SSH agent uses to =~/.ssh= (mode 600):
+
+#+begin_src sh
+guix shell keepassxc python -- sh -c \
+  'keepassxc-cli export -f xml "$0" | python3 ~/machine/tools/keepass-ssh-keys.py ~/.ssh' "$DB"
+#+end_src
+
+Or by hand: find the entry and the attachment's name, then write it to
+=~/.ssh= (readable only by you):
 
 #+begin_src sh
 guix shell keepassxc -- keepassxc-cli ls -R "$DB"
