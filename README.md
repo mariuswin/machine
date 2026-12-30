@@ -67,17 +67,21 @@ disk passphrase (GRUB asks, then the system), log in, and River with Gliver
 starts with one Hubert window on the home folder. Super+Return opens
 another Hubert window, Super+V and Super+S split the screen (the new half
 opens Hubert), Super+Shift+Return a terminal (foot), Super+B a page window
-with its picker (bookmarks, history, a URL or a search: Ctrl+L there opens
-it again, Ctrl+D bookmarks the page, Ctrl+Shift+P lists page's commands),
-Ctrl+Shift+P in Hubert starts a program (type its name or what it is:
-"browser", "terminal"; `config/hubert/programs.scm` lists them), and
-Super+/ lists Gliver's keys. [KEYS.md](KEYS.md) has every key of Hubert,
+asking for a URL or a search (Ctrl+L there asks again, Ctrl+F finds in the
+page, Ctrl+D bookmarks it, Ctrl+Shift+P lists page's commands), Super+O
+starts a program (type its name or what it is: "browser", "terminal";
+`config/hubert/programs.scm` lists them), Alt+A in Hubert asks the
+assistant, and Super+/ lists Gliver's keys. [KEYS.md](KEYS.md) has every key of Hubert,
 Gliver and page, and the grammar they share. The volume and brightness keys work, Print saves the screen and
 Shift+Print a region to `~/pictures/screenshots`; the volume, battery and
 clock are in Hubert's status line. Links and HTML files opened from Hubert (or anything using
 `xdg-open`) open in page. The screen is
 never empty: when the last window closes, Hubert opens again. The root account is locked; the user
 may use `sudo`.
+
+The first hour after that (passwords from KeePassXC into passage, the SSH
+key, the assistant's keys, the keys to learn) is in
+[ONBOARDING.org](ONBOARDING.org), as commands to copy.
 
 Every question has an option (`sh install.sh --help`), for example:
 

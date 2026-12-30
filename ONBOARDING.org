@@ -1,0 +1,131 @@
+#+TITLE: Onboarding: the first hour on Schemium
+
+The steps after the first boot, in order, to copy and run. The checkout is
+=~/machine=; this file is in it. Keys are in [[file:KEYS.md][KEYS.md]], how
+the machine works in [[file:DESIGN.md][DESIGN.md]].
+
+* 1. Bring the machine up to date
+
+Unlock the disk at the boot prompt, log in, then in a terminal (Super+Enter
+opens Hubert, Alt+S its shell; Super+Shift+Enter opens foot):
+
+#+begin_src sh
+cd ~/machine
+git pull
+# host.scm and disk.scm are yours (a copied checkout may have them as root's)
+sudo chown "$USER" host.scm disk.scm
+machine reconfigure
+#+end_src
+
+=machine reconfigure= builds the system and your home and switches to
+them. It can take a while the first time (Rust, Hubert). Log out and in
+again afterwards.
+
+* 2. Passwords: KeePassXC into passage
+
+Secrets live in passage (=~/pass=, one age-encrypted file each). Set your
+database's path once, then copy it over. It asks for the master password;
+nothing decrypted is written to disk.
+
+#+begin_src sh
+DB=~/path/to/Passwords.kdbx        # your KeePassXC database
+cd ~/machine
+guix shell keepassxc age pass-age guile -- \
+  guile tools/keepass-to-passage.scm "$DB"
+# with a key file: add  --key-file FILE
+#+end_src
+
+- Entries with a URL become =~/pass/HOST/USER.age= (page fills logins from
+  them with Ctrl+Shift+L); others =~/pass/GROUP/TITLE.age=.
+- API keys for the assistant (entries with =service=pi=, =provider=NAME=)
+  also go to =~/pass/api/NAME=.
+- Running it again leaves what is already there. Attachments are not
+  copied (the SSH key comes next).
+- Check: =passage ls=, =passage show api/zai | wc -c= (prints only a length).
+
+* 3. The SSH key
+
+KeePassXC keeps the private key as an attachment of an entry. Find the
+entry and the attachment's name, then write it to =~/.ssh= (readable only
+by you):
+
+#+begin_src sh
+guix shell keepassxc -- keepassxc-cli ls -R "$DB"
+guix shell keepassxc -- keepassxc-cli show --show-attachments "$DB" "ENTRY"
+
+mkdir -p -m 700 ~/.ssh
+(umask 077; guix shell keepassxc -- keepassxc-cli attachment-export --stdout \
+   "$DB" "ENTRY" ATTACHMENT > ~/.ssh/id_ed25519)
+#+end_src
+
+- =ENTRY= is the path =ls= shows (e.g. =SSH/laptop=), =ATTACHMENT= the file
+  name =show= lists (usually =id_ed25519=).
+- The public half and the known hosts, if you brought an old home along
+  (in =~/nixos-home=):
+
+#+begin_src sh
+cp ~/nixos-home/.ssh/id_ed25519.pub ~/nixos-home/.ssh/known_hosts ~/.ssh/
+#+end_src
+
+- Load it into the agent (it runs already) and test:
+
+#+begin_src sh
+ssh-add ~/.ssh/id_ed25519          # asks for the key's passphrase, if it has one
+ssh -T git@github.com
+#+end_src
+
+* 4. The assistant
+
+Alt+A turns to its page =*agent*= and takes your selection along. Write
+after the last =>= and send with Ctrl+Enter; Escape stops an answer. Its
+edits come as proposals: Ctrl+Enter accepts, =reject-proposal= undoes.
+
+- Its key comes from passage (=~/pass/api/NAME=, step 2).
+- The model: =agent-model= in the palette (Ctrl+Shift+P) sets it for the
+  folder you are in. Providers: =zai=, =openai=, =openrouter=, =redpill=.
+  The status line shows the folder's model and what the chat cost.
+- Your default provider is set in =private/config/hubert/private.scm=.
+- After changing keys or options: =agent-restart=.
+
+Good first questions, asked with a file of =~/machine= open:
+
+- "Explain what system.scm and home.scm set up, briefly."
+- "Which keys should I learn first? Read KEYS.md."
+- "How do I add a program to the palette?"
+- "Where does page keep bookmarks and history?"
+
+* 5. Finding your way
+
+| Keys               | What                                         |
+|--------------------+----------------------------------------------|
+| Super+/            | Gliver's keys (windows)                      |
+| Ctrl+Shift+P       | every Hubert command, by name or what it does |
+| Super+O            | start a program                              |
+| Super+Enter, Super+B | a Hubert window, a page window (browser)   |
+| Alt+E              | the file browser at this file                |
+| Alt+G, Alt+S, Alt+T | vc, shell, agenda                           |
+| Ctrl+P, Ctrl+Shift+O | recent files, folders (zoxide among them)  |
+| Ctrl+Shift+F       | search the project (ripgrep)                 |
+| F2                 | in text: jump; in the file browser: rename   |
+
+In a terminal, =z NAME= jumps to a folder you have visited (zoxide, shared
+with Hubert's folder picker).
+
+* 6. Your old home
+
+If an old home was copied along, its visible folders are in place and its
+dot files and folders are in =~/nixos-home=. Move over what you need, one
+at a time; files Guix Home manages (=.bashrc=, =.config/git=, Hubert's,
+Gliver's and page's config) stay as they are, and changes to them go into
+=~/machine= instead.
+
+#+begin_src sh
+ls -a ~/nixos-home
+mv ~/nixos-home/.mozilla ~/          # for example
+#+end_src
+
+* 7. Changing the machine
+
+Edit the files in =~/machine= (a private overlay goes in
+=~/machine/private=), then =machine reconfigure=. =machine rollback= goes
+back one generation; older ones are in the boot menu.
