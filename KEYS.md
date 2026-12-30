@@ -44,7 +44,7 @@ The same intent has the same key wherever it applies:
 | every command, by name or description | Ctrl+Shift+P | Ctrl+Shift+P | Ctrl+Shift+P | Super+O: Hubert's palette, programs (*planned*) |
 | back, forward | Alt+Left/Right (jumps) | Alt+Left/Right (folders) | Alt+Left/Right (pages) | — |
 | next, previous in a list | Down/Up, Tab/Shift+Tab, Ctrl+N/P | — | Down/Up, Tab/Shift+Tab, Ctrl+N/P | Down/Up, Tab/Shift+Tab, Ctrl+N/P |
-| find in what you see | Ctrl+F | Ctrl+F | Ctrl+F (*planned*) | — |
+| find in what you see | Ctrl+F | Ctrl+F | Ctrl+F | — |
 | take the typed text as it is | Alt+Enter | — | Alt+Enter | — |
 | cancel | Escape, Ctrl+G | Escape | Escape, Ctrl+G | Escape, Ctrl+G |
 | close | Ctrl+W buffer, Ctrl+Q window | Ctrl+W | Ctrl+W window, Ctrl+Q all | Super+Q window |
@@ -247,9 +247,9 @@ Escape, Ctrl+G cancel; the text keys edit.
 
 | Keys | Action |
 |---|---|
-| Ctrl+L | The address field: a URL or a search. It shows no history or bookmarks as you type (privacy: nothing of where you have been appears unasked; *planned*, now it lists both) |
+| Ctrl+L | The address field: a URL or a search. It shows no history or bookmarks as you type (privacy: nothing of where you have been appears unasked) |
 | Ctrl+N | The same, in a new window |
-| Ctrl+F | Find in the page; Enter/Shift+Enter or F3/Shift+F3 next, previous; Escape closes (*planned*) |
+| Ctrl+F | Find in the page; Enter/Shift+Enter or F3/Shift+F3 next, previous; Escape closes |
 | Ctrl+D | Bookmark the page |
 | Alt+Left, Alt+Right | Back, forward |
 | F5, Ctrl+R | Reload |
@@ -267,7 +267,5 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
-   commands.
-2. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
+1. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
    palette with the programs; Super+Shift+arrows resize.
