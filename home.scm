@@ -139,13 +139,19 @@
       "xdg-desktop-portal" "xdg-desktop-portal-wlr" "swaylock"
       "libnotify" "grim" "slurp" "pulseaudio"
       "wl-clipboard" "git" "guile"
-      ;; Everyday command-line tools.
-      "openssh" "rsync" "curl" "ripgrep" "fd" "fzf" "htop" "unzip" "jq"
+      ;; Everyday command-line tools. zoxide: the folders you visit,
+      ;; shared by Hubert's folder picker and the shell (z).
+      "openssh" "rsync" "curl" "ripgrep" "fd" "fzf" "zoxide" "htop" "unzip" "jq"
       "age" "gnupg"))))
  (services
   (append
    (list
-    (service home-bash-service-type)
+    ;; zoxide's z and zi in bash (Hubert's shell page too).
+    (service home-bash-service-type
+             (home-bash-configuration
+              (bashrc
+               (list (plain-file "zoxide.bash"
+                                 "eval \"$(zoxide init bash)\"\n")))))
     ;; One session bus for everything, PipeWire and the desktop alike
     ;; (greetd's session waits for it instead of starting its own).
     (service home-dbus-service-type)
