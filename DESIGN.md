@@ -159,7 +159,7 @@ in the overlay stop `machine reconfigure`, as errors in the public files
 do. Personal paths (a checkout of one's own projects), account settings,
 per-site rules and extra programs belong there; secrets do not (rule 4:
 they stay in passage). The overlay of this machine's author, for example,
-loads Schemer, the assistant, from a local checkout.
+picks the assistant's provider.
 
 ### Kernel and firmware
 
@@ -412,8 +412,10 @@ clock every ten seconds without input.
   object to learn its date). Hubert reads the copy Guix Home installed, so
   the reminder goes once the machine runs the newer Guix.
 
-The assistant, Schemer, is not part of the public configuration: a private
-overlay loads it (its `config/hubert/private.scm`).
+The assistant, Schemer, is the package `schemer`: `config/hubert/init.scm`
+loads its `agent.scm` from the home profile and binds Alt+A to its page,
+and Hubert starts `schemer --serve` the first time you ask. Its model,
+monthly limit and private folders are options a private overlay sets.
 
 On a computer that is not Schemium, Hubert can be configured from a
 checkout of this repository: link `~/.config/hubert/init.scm` (and
