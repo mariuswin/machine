@@ -3,7 +3,7 @@
 ;;; Gliver alone arranges windows: splits, stacks (tabs) and moving
 ;;; between them. Hubert and page only open windows; new ones go into the
 ;;; focused stack (a page link opened with Ctrl+click too). Keys:
-;;; Gliver's defaults (s- is the Super key) with arrows only (no H/J/K/L)
+;;; Gliver's defaults (s- is the Super key) with arrows only (no H/J/K/L, N/P)
 ;;; and no Super+Space prefix, as KEYS.md says; s-slash (Super+/) lists
 ;;; them.
 ;;;
@@ -39,13 +39,15 @@
 (keybindings-clear!)
 (keybindings-gliver-install-default!)
 
-;; Arrows are the directions: no vim letters. One chord per command: no
-;; Super+Space prefix (its help keys are Super+/ and Hubert's palette).
+;; Arrows and Tab are the directions: no vim or Emacs letters (H/J/K/L,
+;; N/P). One chord per command: no Super+Space prefix (its help keys are
+;; Super+/ and Hubert's palette).
 (for-each (lambda (key) (undefine-key *top-map* key))
-          (append-map (lambda (mods)
-                        (map (lambda (letter) (string-append mods letter))
-                             '("h" "j" "k" "l")))
-                      '("s-" "s-M-" "s-C-" "s-C-M-")))
+          (append '("s-n" "s-p" "s-C-n" "s-C-p")
+                  (append-map (lambda (mods)
+                                (map (lambda (letter) (string-append mods letter))
+                                     '("h" "j" "k" "l")))
+                              '("s-" "s-M-" "s-C-" "s-C-M-"))))
 (undefine-key *top-map* "s-space")
 
 ;; Hubert is the machine's terminal (its shell buffer): s-Return opens a

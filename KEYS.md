@@ -42,10 +42,10 @@ The same intent has the same key wherever it applies:
 |---|---|---|---|---|
 | every command, by name or description | Ctrl+Shift+P | Ctrl+Shift+P | Ctrl+Shift+P | Super+O: Hubert's palette, programs |
 | back, forward | Alt+Left/Right (jumps) | Alt+Left/Right (folders) | Alt+Left/Right (pages) | — |
-| next, previous in a list | Down/Up, Tab/Shift+Tab, Ctrl+N/P | — | Down/Up, Tab/Shift+Tab, Ctrl+N/P | Down/Up, Tab/Shift+Tab, Ctrl+N/P |
+| next, previous in a list | Down/Up, Tab/Shift+Tab | — | Down/Up, Tab/Shift+Tab | (Hubert's picker) |
 | find in what you see | Ctrl+F | Ctrl+F | Ctrl+F | — |
 | take the typed text as it is | Alt+Enter | — | Alt+Enter | — |
-| cancel | Escape, Ctrl+G | Escape | Escape, Ctrl+G | Escape, Ctrl+G |
+| cancel; stop a running command | Escape | Escape | Escape | (Hubert's picker) |
 | close | Ctrl+W buffer, Ctrl+Q window | Ctrl+W | Ctrl+W window, Ctrl+Q all | Super+Q window |
 | zoom | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | — |
 | the other mode: jump ↔ edit | F2 jumps | F2 edits the names | — | — |
@@ -152,13 +152,13 @@ is on (`cursor-lines`).
 
 | Keys                                                                                                 | Action                                                                             |
 |------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P (note: not sure wether we should keep the emacs bindings C-n, C-p ) | Next, previous                                                                     |
+| Down/Up, Tab/Shift+Tab | Next, previous                                                                     |
 | PageDown, PageUp                                                                                     | A page                                                                             |
 | Enter                                                                                                | Take it                                                                            |
 | Alt+Enter                                                                                            | Take the typed text as it is                                                       |
 | Alt+.                                                                                                | Open it, the picker stays (note: unsure wether this is useful or useless overhead) |
 | Alt+Z                                                                                                | Orderless or fzf matching                                                          |
-| Escape, Ctrl+G         (note: not sure wether we should keep the emacs bindings C-g )                | Cancel                                                                             |
+| Escape | Cancel                                                                             |
 
 ### File browser
 
@@ -222,8 +222,8 @@ Ctrl+Shift+L then End to append to each.
 | Super+Q, Super+F | Close the window; fullscreen |
 | Super+arrows | Focus the container there |
 | Super+Shift+arrows | Grow the container that way: the line it shares with its neighbours moves a twentieth of the screen |
-| Super+Tab, Super+Shift+Tab (also N, P) | Next, previous window in the container |
-| Super+Ctrl+Tab, Super+Ctrl+Shift+Tab (also Ctrl+N, Ctrl+P) | Swap with the next, previous |
+| Super+Tab, Super+Shift+Tab | Next, previous window in the container |
+| Super+Ctrl+Tab, Super+Ctrl+Shift+Tab | Swap with the next, previous |
 | Super+Alt+arrows | Move the window to the container there |
 | Super+Ctrl+arrows | The workspace there |
 | Super+Ctrl+Alt+arrows | Move the window to the workspace there |
@@ -236,8 +236,8 @@ Ctrl+Shift+L then End to append to each.
 | Volume, mute, brightness keys | wpctl, brightnessctl |
 | Print, Shift+Print | Screenshot of the screen, of a region |
 
-No H/J/K/L directions and no Super+Space prefix: arrows are the
-directions, and Super+/ lists the keys.
+No letters for directions (H/J/K/L, N/P) and no Super+Space prefix:
+arrows and Tab move, and Super+/ lists the keys.
 
 The programs window is Hubert's picker: its keys are Hubert's.
 
@@ -260,5 +260,5 @@ The programs window is Hubert's picker: its keys are Hubert's.
 Not bound on purpose: Ctrl+P (history is a command), Ctrl+Shift+F (no
 wider form of a page search), Alt+letters.
 
-In a prompt: Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P move; PageDown/PageUp a
-page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
+In a prompt: Down/Up, Tab/Shift+Tab move; PageDown/PageUp a page; Enter
+takes; Alt+Enter takes the text; Escape cancels.
