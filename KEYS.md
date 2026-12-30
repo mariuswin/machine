@@ -150,21 +150,21 @@ is on (`cursor-lines`).
 
 ### Pickers
 
-| Keys | Action |
-|---|---|
-| Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P | Next, previous |
-| PageDown, PageUp | A page |
-| Enter | Take it |
-| Alt+Enter | Take the typed text as it is |
-| Alt+. | Open it, the picker stays |
-| Alt+Z | Orderless or fzf matching |
-| Escape, Ctrl+G | Cancel |
+| Keys                                                                                                 | Action                                                                             |
+|------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P (note: not sure wether we should keep the emacs bindings C-n, C-p ) | Next, previous                                                                     |
+| PageDown, PageUp                                                                                     | A page                                                                             |
+| Enter                                                                                                | Take it                                                                            |
+| Alt+Enter                                                                                            | Take the typed text as it is                                                       |
+| Alt+.                                                                                                | Open it, the picker stays (note: unsure wether this is useful or useless overhead) |
+| Alt+Z                                                                                                | Orderless or fzf matching                                                          |
+| Escape, Ctrl+G         (note: not sure wether we should keep the emacs bindings C-g )                | Cancel                                                                             |
 
 ### File browser
 
-The listing is text: the text keys move and select, cursors and
-selections choose the files a command acts on (*planned*: instead of the
-browser's own marks, so Ctrl+A is select all again).
+The listing is text: the text keys move and select, and cursors and
+selections choose the files a command acts on; there are no marks of its
+own, so Ctrl+A is select all.
 
 | Keys | Action |
 |---|---|
@@ -175,7 +175,7 @@ browser's own marks, so Ctrl+A is select all again).
 | Space | Next entry |
 | `.`, `(` | Dotfiles; size and date |
 | Tab | Open or close a subtree |
-| Shift+arrows, Ctrl+Alt+Up/Down, Ctrl+D | Choose files (*planned*; now: Ctrl+Shift+Down/Up, Ctrl+Space, Ctrl+A mark) |
+| Shift+arrows, Ctrl+Alt+Up/Down, Ctrl+A, Escape | Choose files: a selection over lines, a cursor on each, all; Escape drops them (`dired-select-matching` selects names containing a text) |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste the chosen files |
 | Delete, Shift+Delete | Trash, delete |
 | F2 | Rename as text, every text key and cursor works; Ctrl+S or Ctrl+Enter applies, Escape aborts |
@@ -266,10 +266,8 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. Hubert file browser: cursors and selections instead of marks; Ctrl+A
-   select all.
-2. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
-3. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
+1. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
+2. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
    commands.
-4. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
+3. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
    palette with the programs; Super+Shift+arrows resize.

@@ -136,7 +136,7 @@
 
 (set-status-line! 'dired
   '(path message)
-  '(marked guix-age volume battery clock))
+  '(chosen guix-age volume battery clock))
 
 ;; The programs to start from the command palette.
 (let ((programs (config-file "hubert/programs.scm")))
