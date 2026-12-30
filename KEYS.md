@@ -49,6 +49,7 @@ The same intent has the same key wherever it applies:
 | cancel | Escape, Ctrl+G | Escape | Escape, Ctrl+G | Escape, Ctrl+G |
 | close | Ctrl+W buffer, Ctrl+Q window | Ctrl+W | Ctrl+W window, Ctrl+Q all | Super+Q window |
 | zoom | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | — |
+| the other mode: jump ↔ edit | F2 jumps (*planned*) | F2 edits the names | — | — |
 | edit a listing, then apply | F2, then Ctrl+S (pages: *planned*) | F2, then Ctrl+S | — | — |
 | the keys | Ctrl+Shift+P shows each command's key | — | Ctrl+Shift+P | Super+/ |
 
@@ -77,11 +78,28 @@ The same intent has the same key wherever it applies:
 | Alt+Q | Refill the paragraph |
 | Escape | Drop extra cursors, then the selection |
 
-### Seek (vim's `f` and `t`)
+### Jump (flash)
+
+F2 switches to the other mode, in text as in the file browser: there
+letters jump and F2 edits, here letters edit and F2 jumps. A jump is one
+shot: it ends when the cursor lands, so typing never goes nowhere.
 
 | Keys | Action |
 |---|---|
-| Ctrl+Alt+Right/Left, then a character | To the next, previous occurrence of the character, stopping before it. Now on the line; *planned*: across lines |
+| F2, then one or two characters, then a label | Every match on the screen gets a label (letters that cannot continue any match, so typing more narrows and a label always jumps); the label's match takes the cursor (*planned*) |
+| Shift+F2 | The same, selecting from the cursor to there (*planned*) |
+| Escape | Cancel |
+
+A jump goes into the jump list, so Alt+Left returns.
+
+### Seek (vim's `f` and `t`)
+
+Seek stays on the line (the screen is flash's): a quick, directional,
+repeatable hop, and it moves every cursor at once, which flash cannot.
+
+| Keys | Action |
+|---|---|
+| Ctrl+Alt+Right/Left, then a character | To the next, previous occurrence of the character on the line, stopping before it |
 | Ctrl+Alt+Shift+Right/Left, then a character | The same, selecting to there (`dt,` is this, `,`, Delete) |
 | the arrow again, Ctrl+Alt still held | The next occurrence of the same character (*planned*; now: the chord twice) |
 
@@ -248,8 +266,8 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. Hubert: Alt+J → Alt+E; seek across lines and repeat with the arrow
-   while Ctrl+Alt are held; the jump list across files.
+1. Hubert: Alt+J → Alt+E; seek repeated by the arrow while Ctrl+Alt are
+   held; the jump list across files; F2 / Shift+F2 flash jumps.
 2. Hubert file browser: cursors and selections instead of marks; Ctrl+A
    select all.
 3. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
