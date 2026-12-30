@@ -50,7 +50,7 @@ The same intent has the same key wherever it applies:
 | close | Ctrl+W buffer, Ctrl+Q window | Ctrl+W | Ctrl+W window, Ctrl+Q all | Super+Q window |
 | zoom | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | — |
 | the other mode: jump ↔ edit | F2 jumps | F2 edits the names | — | — |
-| edit a listing, then apply | F2, then Ctrl+S (pages: *planned*) | F2, then Ctrl+S | — | — |
+| edit a listing, then apply | F2, then Ctrl+S (the jj log) | F2, then Ctrl+S | — | — |
 | the keys | Ctrl+Shift+P shows each command's key | — | Ctrl+Shift+P | Super+/ |
 
 ## Hubert
@@ -80,8 +80,9 @@ The same intent has the same key wherever it applies:
 
 ### Jump (flash)
 
-F2 switches to the other mode, in text as in the file browser: there
-letters jump and F2 edits, here letters edit and F2 jumps. A jump is one
+F2 switches to the other mode. In read-only listings (the file browser,
+the jj log) letters jump or run commands and F2 edits; in text letters
+edit and F2 jumps. A jump is one
 shot: it ends when the cursor lands, so typing never goes nowhere.
 
 | Keys | Action |
@@ -191,12 +192,12 @@ Read-only text with single-letter commands; they act on the chosen lines.
 | Page | Keys |
 |---|---|
 | vc (Alt+G) | Enter open, S stage, U unstage (Shift: everything), D diff, C commit or describe, N new jj change, P push, L log, G again |
-| vc log (*planned*) | F2 edits the log as text, Ctrl+S applies, Escape aborts (below) |
+| vc log (L, jj) | F2 edits the log as text, Ctrl+S applies, Escape aborts (below); D the change's diff; G again |
 | shell (Alt+S) | Enter run (or send input), Ctrl+C stop (copy with a selection), Ctrl+R an earlier command |
 | compile (Alt+C) | Enter go to the error, G again, Ctrl+C stop |
 | agenda (Alt+T) | Enter open, T cycle TODO/NEXT/DONE, D done, G again |
 
-### jj by editing (*planned*)
+### jj by editing
 
 The jj log is a listing like the file browser's: F2 makes it editable,
 Ctrl+S turns the edits into jj commands, Escape aborts. The primitive is
@@ -206,8 +207,8 @@ general (any page can be editable; its Scheme gets the old and new lines).
 |---|---|
 | change a description | `jj describe -r <id> -m <text>` |
 | delete a line | `jj abandon <id>` |
-| join a line into the one above | `jj squash --from <id> --into <above>` |
-| move a line (Alt+Up/Down) | `jj rebase -r <id> --insert-after <the line now below it>` |
+| join a line into the one above | `jj squash -u --from <id> --into <above>` |
+| move a line (Alt+Up/Down) | `jj rebase -r <id> -A <the line now below it>` |
 | edit the bookmark column | `jj bookmark set` / `jj bookmark delete` |
 
 Cursors edit many at once: Ctrl+D on a word in several descriptions,
@@ -266,8 +267,7 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
-2. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
+1. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
    commands.
-3. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
+2. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
    palette with the programs; Super+Shift+arrows resize.
