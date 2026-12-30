@@ -11,6 +11,10 @@ opens Hubert, Alt+S its shell; Super+Shift+Enter opens foot):
 
 #+begin_src sh
 cd ~/machine
+# Fetch over https (no SSH key needed: the repository is public), push
+# over SSH once the key is set up (step 3).
+git remote set-url origin https://github.com/mariuswin/schemium
+git remote set-url --push origin git@github.com:mariuswin/schemium.git
 git pull
 # host.scm and disk.scm are yours (a copied checkout may have them as root's)
 sudo chown "$USER" host.scm disk.scm
