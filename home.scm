@@ -168,14 +168,19 @@
               (music "$HOME/music")
               (desktop "$HOME") (documents "$HOME") (projects "$HOME")
               (publicshare "$HOME") (templates "$HOME") (videos "$HOME")))
-    ;; ~/.config/mimeapps.list: page opens web links and HTML files, for
-    ;; xdg-open and everything that uses it (page.desktop comes with page).
+    ;; ~/.config/mimeapps.list: page opens web links and HTML files, Hubert
+    ;; pictures, for xdg-open and everything that uses it (the packages
+    ;; bring page.desktop and hubert.desktop).
     (service home-xdg-mime-applications-service-type
              (home-xdg-mime-applications-configuration
               (default
-               (map (lambda (type) (cons type 'page.desktop))
-                    '(x-scheme-handler/http x-scheme-handler/https
-                      text/html application/xhtml+xml)))))
+               (append
+                (map (lambda (type) (cons type 'page.desktop))
+                     '(x-scheme-handler/http x-scheme-handler/https
+                       text/html application/xhtml+xml))
+                (map (lambda (type) (cons type 'hubert.desktop))
+                     '(image/png image/jpeg image/gif image/webp image/bmp
+                       image/svg+xml))))))
     (service home-xdg-configuration-files-service-type
              (append (remove (lambda (entry) (assoc (car entry) private-config))
                              public-config)

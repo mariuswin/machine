@@ -159,6 +159,13 @@ schemium repl page '(length (all-pages))'
 schemium repl services < changes.scm     # each expression in the file
 ```
 
+An expression in Hubert can use the other parts with `in`:
+
+```scheme
+(when (in 'services (service-running? (lookup-service 'backup)))
+  (in 'gliver (container-split-vertical)))
+```
+
 `,source NAME` shows how a function is defined, `,doc NAME` what it does,
 `,apropos TEXT` finds names. A definition replaces the running one at once
 and lasts until that part ends; put it in the part's `init.scm` to keep it.

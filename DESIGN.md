@@ -313,6 +313,13 @@ its own process, where its own code and yours live:
 | page | a socket in `$XDG_RUNTIME_DIR/page/` | GTK's event loop |
 | Shepherd | `herd eval root` | a fiber of Shepherd's |
 
+- `(in 'PART EXPRESSION ...)` in Hubert gives the value from a part, so one
+  expression can use several (Hubert's design, "The REPL"). The parts stay
+  processes of their own: a loop or a crash in one leaves the others.
+- The assistant has two tools for it: `look-up-scheme` (free, names and
+  definitions, never values) and `run-scheme` (you see the code and agree
+  each time). It could reach `~/pass` with the second; the question is what
+  stands before that.
 - The client sends one form that evaluates the text, catches errors and
   returns what to show, so the parts need no protocol and answer alike.
 - Gliver would evaluate in a thread beside its event loop, where changing

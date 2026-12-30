@@ -278,8 +278,8 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "ef94ee16b40f846311c46f0ab4c4b7ec31e5ce4b")
-        (revision "1"))
+  (let ((commit "ac390429e56051f28084f1434566c6177055f4bb")
+        (revision "2"))
     (package
       (name "hubert")
       (version (git-version "0.1.0" revision commit))
@@ -291,7 +291,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0yfn2qmzh9qadq2g3z31z532rjbil2s8kz2mcf7msnka5s80cr2v"))))
+          (base32 "1jyz0dh7z0yzhpmk3v68dc2dzsfx4x9wsnx298kbc204bx1c8k44"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -322,11 +322,11 @@ highlighting.")
                       (display "[Desktop Entry]
 Type=Application
 Name=Hubert
-Comment=Edit text, browse folders, run the shell
+Comment=Edit text, browse folders, look at pictures, run the shell
 Exec=hubert %f
 Terminal=false
 Categories=Utility;TextEditor;
-MimeType=text/plain;inode/directory;
+MimeType=text/plain;inode/directory;image/png;image/jpeg;image/gif;image/webp;image/bmp;image/svg+xml;
 ")))
                   (wrap-program bin
                     ;; GPUI loads these with dlopen.

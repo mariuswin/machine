@@ -186,6 +186,22 @@ own, so Ctrl+A is select all.
 | Shift+Enter | Open with the system app |
 | Alt+Shift+C | Copy the path |
 
+### Pictures
+
+Enter on a picture in the file browser opens it.
+
+| Keys | Action |
+|---|---|
+| Right, Down, Space, Page Down | Next picture (the file browser's order) |
+| Left, Up, Shift+Space, Page Up | Previous |
+| Home, End | First, last |
+| `+`, `-`, wheel, pinch | Zoom |
+| `0`, `1`, Enter, double click | All of it, actual size, turn between them |
+| Drag, two fingers, Shift+arrows | Move in it |
+| Escape, Backspace | Back to the file browser |
+| Ctrl+C, Ctrl+X, Delete, F2 | Copy, cut, trash, rename the file |
+| Ctrl+U | An SVG's text |
+
 ### Pages
 
 Read-only text with single-letter commands; they act on the chosen lines.
@@ -195,7 +211,7 @@ Read-only text with single-letter commands; they act on the chosen lines.
 | vc (Alt+G) | Enter open, S stage, U unstage (Shift: everything), D diff, C commit or describe, N new jj change, P push, L log, G again |
 | vc log (L, jj) | F2 edits the log as text, Ctrl+S applies, Escape aborts (below); D the change's diff; G again |
 | shell (Alt+S) | Enter run (or send input), Ctrl+C stop (copy with a selection), Ctrl+R an earlier command |
-| repl (Alt+R) | Enter evaluate (Shift+Enter a new line), Ctrl+C drop it (copy with a selection), Ctrl+R an earlier expression; `,help` lists `,doc`, `,source`, `,apropos` and `,to` |
+| repl (Alt+R) | Enter evaluate (Shift+Enter a new line), Ctrl+C drop it (copy with a selection), Ctrl+R an earlier expression; `,help` lists `,doc`, `,source`, `,apropos` and `,to`; `(in 'page …)` is a value from there |
 | compile (Alt+C) | Enter go to the error, G again, Ctrl+C stop |
 | agenda (Alt+T) | Enter open, T cycle TODO/NEXT/DONE, D done, G again |
 
