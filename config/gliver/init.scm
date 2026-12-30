@@ -208,6 +208,45 @@
 (gleui-install-all!)
 (which-key-enable!)
 
+;; `schemium repl gliver`, and Hubert's *repl* page after `,to gliver`, talk
+;; to the REPL socket Gliver opens at its start. Gliver answers it in a
+;; thread of its own, beside its event loop; tools/repl.scm hands each
+;; expression to this procedure instead, which runs it in the loop, in a
+;; manage sequence as a key's command is, and waits for the answer. (Kept
+;; over a reload of this file, which may be what was asked for.)
+(use-modules (ice-9 threads)
+             ((gliver river window-manager) #:select (with-manage-sequence)))
+(define repl-lock (if (defined? 'repl-lock) repl-lock (make-mutex)))
+(define repl-answered (if (defined? 'repl-answered) repl-answered (make-condition-variable)))
+(define repl-waiting (if (defined? 'repl-waiting) repl-waiting '()))
+
+(define (repl-in-main-loop thunk)
+  "Run THUNK in Gliver's event loop and return its value."
+  (let ((job (vector thunk #f #f)))     ; thunk, done?, value
+    (with-mutex repl-lock
+      (set! repl-waiting (append repl-waiting (list job)))
+      (let wait ()
+        (unless (vector-ref job 1)
+          (wait-condition-variable repl-answered repl-lock)
+          (wait))))
+    (vector-ref job 2)))
+
+(define (repl-run-waiting)
+  (unless (null? repl-waiting)
+    (let ((jobs (with-mutex repl-lock
+                  (let ((jobs repl-waiting)) (set! repl-waiting '()) jobs))))
+      (for-each
+       (lambda (job)
+         (with-manage-sequence #:dirty? #t
+           (let ((value (catch #t (vector-ref job 0)
+                          (lambda (key . args) (format #f "~a: ~s~%" key args)))))
+             (with-mutex repl-lock
+               (vector-set! job 2 value)
+               (vector-set! job 1 #t)
+               (broadcast-condition-variable repl-answered)))))
+       jobs))))
+(gliver-hook-add! *manager-tick-hook* 'repl-run-waiting)
+
 ;; One Hubert window on the home folder at login; not again when Gliver is
 ;; restarted or this file reloaded while Hubert runs on this display.
 ;; Hubert listens on a socket per display; a Hubert on another display (as

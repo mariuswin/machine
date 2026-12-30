@@ -298,6 +298,35 @@ is authorized). `dev` (`bin/dev`, on `PATH`) adds only what is missing:
   `dev` does not ask, because there you typed the command. `.fhs` projects
   need the container, so Hubert leaves them to `dev`.
 
+### A REPL for every part
+
+`schemium repl PART` (`tools/repl.scm`) talks to the running Hubert,
+Gliver, page or Shepherd. Hubert's `*repl*` page runs the same command
+after `,to PART` (its option `repl-programs`, set in
+`config/hubert/init.scm`), so there is one client. Each part evaluates in
+its own process, where its own code and yours live:
+
+| Part | Way in | Runs in |
+|---|---|---|
+| Hubert | `hubert --repl`, the socket `hubert FILE` uses | its Scheme thread, as an event |
+| Gliver | the REPL socket it opens at its start | its event loop, through `repl-in-main-loop` in `config/gliver/init.scm` |
+| page | a socket in `$XDG_RUNTIME_DIR/page/` | GTK's event loop |
+| Shepherd | `herd eval root` | a fiber of Shepherd's |
+
+- The client sends one form that evaluates the text, catches errors and
+  returns what to show, so the parts need no protocol and answer alike.
+- Gliver would evaluate in a thread beside its event loop, where changing
+  windows can corrupt its state; hence the detour. Its other socket (IPC)
+  is opened but never read, so it is no way in.
+- Gliver and page stop an expression after ten seconds, since the desktop
+  stands still meanwhile. Shepherd has no limit: starting a service may
+  take longer. An endless loop there blocks Shepherd.
+- In Shepherd, definitions go to a module of their own, `(schemium repl)`,
+  which stays between expressions. The form uses `primitive-eval`: under
+  `eval`, which is C, starting a service hangs Shepherd.
+- The system's Shepherd (PID 1, root) is left out on purpose:
+  `sudo herd eval root EXPRESSION`.
+
 ### Nested on another desktop
 
 On a machine with Nix instead of Guix, `nix run .#nested` (`flake.nix`,
@@ -758,8 +787,9 @@ it. Start long jobs as Shepherd services or with setsid.
   characters before showing them.
 - Web pages have no route to q, the shell or your folders. WebKit's process
   sandbox stays on.
-- Gliver's REPL socket runs any code it receives. Keep it readable by you
-  only.
+- The REPL sockets of Gliver, page, Hubert and Shepherd run any code they
+  receive. Only your user may write to them. Do not share their folders
+  (`$XDG_RUNTIME_DIR`, `~/.local/state/gliver`) with a container.
 - Run untrusted programs in `guix shell --container` without ~/pass and
   ~/mail.
 - ~/pass, ~/marks and ~/notes may go in git. Mail and music need an ordinary

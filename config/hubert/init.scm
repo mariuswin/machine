@@ -25,6 +25,19 @@
 (define-status-segment (clock)
   (strftime "%a %d %b  %H:%M" (localtime (current-time))))
 
+;; The *repl* page (Alt+R) talks to the other parts too: `,to gliver`,
+;; `,to page`, `,to services`. bin/schemium does the talking: the one on
+;; PATH, or the one of the checkout this file is linked from.
+(let* ((here (false-if-exception (canonicalize-path (config-file "hubert/init.scm"))))
+       (beside (and here (string-append (dirname (dirname (dirname here))) "/bin/schemium")))
+       (schemium (if (and (not (search-path (string-split (or (getenv "PATH") "") #\:) "schemium"))
+                          beside (file-exists? beside))
+                     beside
+                     "schemium")))
+  (set-option! 'repl-programs
+               (map (lambda (part) (list part schemium "repl" part))
+                    '("gliver" "page" "services"))))
+
 ;; Battery charge, e.g. "84%" (and "+" while charging); nothing without a
 ;; battery.
 (define (battery-file name)

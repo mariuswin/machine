@@ -101,7 +101,8 @@ exec '$real_foot' -c '$bin/foot.ini' "\$@"
 EOF
 
 chmod +x "$bin/dbus-update-activation-environment" "$bin/xdg-open" "$bin/foot"
-export PATH="$bin:$PATH"
+# `schemium repl` works in here too.
+export PATH="$bin:$schemium/bin:$PATH"
 # (my settings) from the repository, for fonts and colours.
 export GUILE_LOAD_PATH="$schemium${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
 # The rest of home.scm's environment, and its fonts.

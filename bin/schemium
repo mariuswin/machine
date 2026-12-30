@@ -8,6 +8,9 @@
 #   schemium update       move channels.scm to the newest Guix, parti and
 #                         nonguix commits (then run reconfigure)
 #   schemium rollback     back to the previous system generation (sudo)
+#   schemium repl PART    talk to a running part in Scheme: hubert, gliver,
+#                         page or services (your Shepherd); with an
+#                         EXPRESSION after it, evaluate only that
 #
 # reconfigure and build fetch the Guix of channels.scm as the user, into
 # ~/.cache/schemium/guix (guix pull -p), so root fetches nothing; run as
@@ -40,6 +43,14 @@ case ${1-} in
     fi ;;
   build) pinned_guix; "$profile/bin/guix" system build -L "$dir" "$dir/system.scm" ;;
   rollback) sudo guix system roll-back ;;
+  repl)
+    shift
+    set -- --no-auto-compile -s "$dir/tools/repl.scm" "$@"
+    # A NixOS machine that borrows this checkout may have no guile of its own.
+    if ! command -v guile >/dev/null && command -v nix >/dev/null; then
+      exec nix shell nixpkgs#guile -c guile "$@"
+    fi
+    exec guile "$@" ;;
   update)
     latest() { git ls-remote "$1" "refs/heads/$2" | cut -f1; }
     guix_url=https://codeberg.org/guix/guix.git

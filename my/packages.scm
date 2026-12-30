@@ -101,8 +101,8 @@ language.")
       (license license:gpl3+))))
 
 (define page
-  (let ((commit "659b3cc0d51018b486471f1a777a9f1d723521f6")
-        (revision "1"))
+  (let ((commit "3d71a3c53cd202d30a44d02ebedcfa1461d59125")
+        (revision "2"))
     (package
       (name "page")
       (version (git-version "0.1.0" revision commit))
@@ -114,7 +114,7 @@ language.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1l31f627a5l9gcyjvb7g5fak9w6d6zv43wva1nn9yzdv3la3wnkd"))))
+          (base32 "1ab4py427h6ygxppafg57liz3b8x4by5n3ckk61aq5xzw0iz6rvp"))))
       (build-system gnu-build-system)
       (arguments
        (list
@@ -278,8 +278,8 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "c9f586c4bce9d5a91864079a7c9da2c14286c93e")
-        (revision "0"))
+  (let ((commit "ef94ee16b40f846311c46f0ab4c4b7ec31e5ce4b")
+        (revision "1"))
     (package
       (name "hubert")
       (version (git-version "0.1.0" revision commit))
@@ -291,7 +291,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0yali4r2v5jp6ls2plpxxsgpa3qn2qzp6kr6089lw6jllpcgqvn6"))))
+          (base32 "0yfn2qmzh9qadq2g3z31z532rjbil2s8kz2mcf7msnka5s80cr2v"))))
       (build-system cargo-build-system)
       (arguments
        (list
