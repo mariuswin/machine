@@ -201,7 +201,7 @@ parti_cmd run --mode destroy,format,mount --yes "$work/disk.scm"
 staged=/mnt/var/lib/machine-checkout
 checkout=/home/$user/machine
 say "Writing the checkout (moved to $checkout at the first boot)"
-mkdir -p /mnt/var/lib
+mkdir -p /mnt/var/lib /mnt/etc
 rm -rf "$staged"
 cp -a "$work/machine" "$staged"
 cp "$work/disk.scm" "$staged/disk.scm"
