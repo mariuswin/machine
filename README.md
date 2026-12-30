@@ -7,8 +7,8 @@
 
 **[schemium.dev](https://schemium.dev)**
 
-A full desktop, fully declared in Guile Scheme: one repository that builds
-your whole computer with [GNU Guix](https://guix.gnu.org), runs
+Your whole system, declared in Guile Scheme: one repository that builds
+your computer with [GNU Guix](https://guix.gnu.org), runs
 [River](https://codeberg.org/river/river) with the
 [Gliver](https://codeberg.org/ebeem/gliver) window manager, and carries
 [Hubert](https://github.com/mariuswin/hubert) (editor and folders, later
