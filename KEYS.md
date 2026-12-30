@@ -1,8 +1,7 @@
 # Keys
 
 The key spec of the machine: Hubert (editor, file browser, pages), Gliver
-(windows) and page (the browser). Keys marked *planned* are decided but not
-bound yet; everything else is bound now. The bindings live in Hubert's
+(windows) and page (the browser). Everything here is bound. The bindings live in Hubert's
 `scheme/hubert/*.scm`, `config/gliver/init.scm` (over Gliver's defaults)
 and page's `page/browser.scm` with `config/page/init.scm`.
 
@@ -26,7 +25,7 @@ and page's `page/browser.scm` with `config/page/init.scm`.
 | Modifier | Means | Hubert | Gliver (under Super) | page |
 |---|---|---|---|---|
 | none | one step | arrow: a character, a row | Super+arrow: focus the window there | — |
-| Shift | the same, selecting on the way; or the other direction | Shift+arrows; Shift+Tab, Shift+F8 | Super+Shift+arrow: grow the window that way (*planned*); Super+Shift+Tab | Shift+Tab, Shift+F3 |
+| Shift | the same, selecting on the way; or the other direction | Shift+arrows; Shift+Tab, Shift+F8 | Super+Shift+arrow: grow the container that way; Super+Shift+Tab | Shift+Tab, Shift+F3 |
 | Ctrl | a bigger unit, or the CUA action | Ctrl+Left a word, Ctrl+Down a paragraph, Ctrl+End the file | Super+Ctrl+arrow: the workspace there | Ctrl+L, Ctrl+F, Ctrl+W |
 | Ctrl+Shift | the wider form of the Ctrl key | Ctrl+F buffer → Ctrl+Shift+F project; Ctrl+O files → Ctrl+Shift+O folders; Ctrl+P recent → Ctrl+Shift+P every command; Ctrl+D next → Ctrl+Shift+D every occurrence | — | Ctrl+Shift+P every command |
 | Alt | move the thing; history back and forth | Alt+Up/Down move lines; Alt+Left/Right jump back/forward | Super+Alt+arrow: move the window | Alt+Left/Right back/forward |
@@ -41,7 +40,7 @@ The same intent has the same key wherever it applies:
 
 | Intent | Hubert | file browser | page | Gliver |
 |---|---|---|---|---|
-| every command, by name or description | Ctrl+Shift+P | Ctrl+Shift+P | Ctrl+Shift+P | Super+O: Hubert's palette, programs (*planned*) |
+| every command, by name or description | Ctrl+Shift+P | Ctrl+Shift+P | Ctrl+Shift+P | Super+O: Hubert's palette, programs |
 | back, forward | Alt+Left/Right (jumps) | Alt+Left/Right (folders) | Alt+Left/Right (pages) | — |
 | next, previous in a list | Down/Up, Tab/Shift+Tab, Ctrl+N/P | — | Down/Up, Tab/Shift+Tab, Ctrl+N/P | Down/Up, Tab/Shift+Tab, Ctrl+N/P |
 | find in what you see | Ctrl+F | Ctrl+F | Ctrl+F | — |
@@ -219,10 +218,10 @@ Ctrl+Shift+L then End to append to each.
 | Keys | Action |
 |---|---|
 | Super+Enter, Super+Shift+Enter, Super+B | Hubert window, foot, page window |
-| Super+O | Programs: Hubert's palette with the programs (*planned*; now Gliver's launcher) |
+| Super+O | Programs: a Hubert window with the programs (`hubert --run programs`); it closes once one starts, or on Escape |
 | Super+Q, Super+F | Close the window; fullscreen |
 | Super+arrows | Focus the container there |
-| Super+Shift+arrows | Grow the window that way (*planned*: needs Gliver's `container-resize`, patched upstream if need be) |
+| Super+Shift+arrows | Grow the container that way: the line it shares with its neighbours moves a twentieth of the screen |
 | Super+Tab, Super+Shift+Tab (also N, P) | Next, previous window in the container |
 | Super+Ctrl+Tab, Super+Ctrl+Shift+Tab (also Ctrl+N, Ctrl+P) | Swap with the next, previous |
 | Super+Alt+arrows | Move the window to the container there |
@@ -237,11 +236,10 @@ Ctrl+Shift+L then End to append to each.
 | Volume, mute, brightness keys | wpctl, brightnessctl |
 | Print, Shift+Print | Screenshot of the screen, of a region |
 
-*Planned:* no H/J/K/L directions, and no Super+Space prefix (its
-describe-key/command/variable go to Gliver's own palette or Super+/).
+No H/J/K/L directions and no Super+Space prefix: arrows are the
+directions, and Super+/ lists the keys.
 
-Gliver's palette: Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P move; Enter takes;
-Escape, Ctrl+G cancel; the text keys edit.
+The programs window is Hubert's picker: its keys are Hubert's.
 
 ## page
 
@@ -264,8 +262,3 @@ wider form of a page search), Alt+letters.
 
 In a prompt: Down/Up, Tab/Shift+Tab, Ctrl+N/Ctrl+P move; PageDown/PageUp a
 page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
-
-## To do, in order
-
-1. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
-   palette with the programs; Super+Shift+arrows resize.

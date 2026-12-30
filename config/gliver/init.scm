@@ -3,7 +3,9 @@
 ;;; Gliver alone arranges windows: splits, stacks (tabs) and moving
 ;;; between them. Hubert and page only open windows; new ones go into the
 ;;; focused stack (a page link opened with Ctrl+click too). Keys:
-;;; Gliver's defaults (s- is the Super key); s-slash (Super+/) lists them.
+;;; Gliver's defaults (s- is the Super key) with arrows only (no H/J/K/L)
+;;; and no Super+Space prefix, as KEYS.md says; s-slash (Super+/) lists
+;;; them.
 ;;;
 ;;; The paper look covers the whole screen: no bar, no borders, no gaps at
 ;;; the edges. Side-by-side windows are parted by a one-pixel black line
@@ -11,7 +13,8 @@
 ;;; the battery are in Hubert's status line. At startup Gliver opens one
 ;;; Hubert window on the home folder.
 
-(use-modules (gliver core)
+(use-modules (srfi srfi-1)
+             (gliver core)
              (gliver contrib commands)
              (gliver contrib layout manual)
              (gliver contrib keybindings gliver)
@@ -36,25 +39,95 @@
 (keybindings-clear!)
 (keybindings-gliver-install-default!)
 
+;; Arrows are the directions: no vim letters. One chord per command: no
+;; Super+Space prefix (its help keys are Super+/ and Hubert's palette).
+(for-each (lambda (key) (undefine-key *top-map* key))
+          (append-map (lambda (mods)
+                        (map (lambda (letter) (string-append mods letter))
+                             '("h" "j" "k" "l")))
+                      '("s-" "s-M-" "s-C-" "s-C-M-")))
+(undefine-key *top-map* "s-space")
+
 ;; Hubert is the machine's terminal (its shell buffer): s-Return opens a
 ;; Hubert window in the focused container (a new tab there);
 ;; s-S-Return opens foot for full-screen programs; s-b opens a page window
-;; with its picker (bookmarks, history, a URL or a search). Programs start
-;; from Hubert's command palette (config/hubert/programs.scm).
+;; asking for a URL or a search. s-o is the launcher: a Hubert window with
+;; the programs (config/hubert/programs.scm) that closes once one starts
+;; or on Escape.
 (define (hubert-window)
   "Open a Hubert window on the home folder, in the focused container."
   (command-run-by-name 'exec "hubert ~"))
 
 (define (page-window)
-  "Open a page window with its picker, in the focused container."
+  "Open a page window asking for a URL, in the focused container."
   (command-run-by-name 'exec "page"))
+
+(define (programs)
+  "Pick a program in a Hubert window of its own and start it."
+  (command-run-by-name 'exec "hubert --run programs"))
 
 (define-keys *top-map*
   "s-Return"   hubert-window
   "s-S-Return" 'terminal-spawn
   "s-b"        page-window
+  "s-o"        programs
   ;; One chord for the key list (Gliver's own is the sequence s-space h ?).
   "s-slash"    'describe-top-map)
+
+;; s-S-arrows grow the focused container that way: the edge it shares
+;; with its neighbours moves a twentieth of the screen, and every
+;; container with an edge on that line moves with it, so the screen stays
+;; tiled. At the screen's edge, or when a neighbour would get narrower
+;; than a tenth of the screen, nothing moves. (Gliver's manual layout keeps
+;; containers as rectangles, not a split tree; its container-resize is not
+;; written yet.)
+(define (container-grow direction)
+  (let* ((me (container-current))
+         (workspace (and me (container-workspace me)))
+         (output (and workspace (workspace-output workspace))))
+    (when output
+      (let* ((across? (memq direction '(left right)))
+             (start (if across? container-x container-y))
+             (size (if across? container-width container-height))
+             (span (if across? (output-usable-width output) (output-usable-height output)))
+             (end (lambda (c) (+ (start c) (size c))))
+             (near? (lambda (a b) (< (abs (- a b)) 3)))
+             (gap (* 2 (+ *container-inner-gap* *container-border-width*)))
+             (step (round (/ span 20)))
+             (least (/ span 10))
+             (forward? (memq direction '(right down)))
+             ;; The line between me and the neighbours that give way.
+             (line (if forward? (end me) (- (start me) gap)))
+             (all (workspace-containers workspace))
+             (before (filter (lambda (c) (near? (end c) line)) all))
+             (after (filter (lambda (c) (near? (start c) (+ line gap))) all))
+             (shrinking (if forward? after before))
+             (delta (if forward? step (- step))))
+        (when (and (pair? shrinking)
+                   (every (lambda (c) (>= (- (size c) step) least)) shrinking))
+          (for-each
+           (lambda (c)
+             (let ((w (container-width c)) (h (container-height c)))
+               (if across?
+                   (container-size-set! c (+ w delta) h)
+                   (container-size-set! c w (+ h delta)))))
+           before)
+          (for-each
+           (lambda (c)
+             (let ((w (container-width c)) (h (container-height c))
+                   (x (container-x c)) (y (container-y c)))
+               (if across?
+                   (begin (container-position-set! c (+ x delta) y)
+                          (container-size-set! c (- w delta) h))
+                   (begin (container-position-set! c x (+ y delta))
+                          (container-size-set! c w (- h delta))))))
+           after))))))
+
+(define-keys *top-map*
+  "s-S-Left"  (lambda () (container-grow 'left))
+  "s-S-Right" (lambda () (container-grow 'right))
+  "s-S-Up"    (lambda () (container-grow 'up))
+  "s-S-Down"  (lambda () (container-grow 'down)))
 
 ;; Sound through PipeWire (wpctl), instead of Gliver's pactl defaults;
 ;; Hubert's status line shows the volume. Brightness stays Gliver's
@@ -128,7 +201,8 @@
 (set! *gleui-toast-border-width* 1)
 (set! *gleui-toast-border-radius* 0)
 
-;; Launcher and palette (s-SPC), key hints, and the notification daemon.
+;; Gliver's launcher and palette (now unbound: s-o is Hubert's programs),
+;; key hints, and the notification daemon.
 (gleui-install-all!)
 (which-key-enable!)
 
