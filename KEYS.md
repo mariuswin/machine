@@ -49,7 +49,7 @@ The same intent has the same key wherever it applies:
 | cancel | Escape, Ctrl+G | Escape | Escape, Ctrl+G | Escape, Ctrl+G |
 | close | Ctrl+W buffer, Ctrl+Q window | Ctrl+W | Ctrl+W window, Ctrl+Q all | Super+Q window |
 | zoom | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | Ctrl+Plus/Minus/0 | — |
-| the other mode: jump ↔ edit | F2 jumps (*planned*) | F2 edits the names | — | — |
+| the other mode: jump ↔ edit | F2 jumps | F2 edits the names | — | — |
 | edit a listing, then apply | F2, then Ctrl+S (pages: *planned*) | F2, then Ctrl+S | — | — |
 | the keys | Ctrl+Shift+P shows each command's key | — | Ctrl+Shift+P | Super+/ |
 
@@ -86,8 +86,8 @@ shot: it ends when the cursor lands, so typing never goes nowhere.
 
 | Keys | Action |
 |---|---|
-| F2, then one or two characters, then a label | Every match on the screen gets a label (letters that cannot continue any match, so typing more narrows and a label always jumps); the label's match takes the cursor (*planned*) |
-| Shift+F2 | The same, selecting from the cursor to there (*planned*) |
+| F2, then one or two characters, then a label | Every match on the screen gets a label (letters that cannot continue any match, so typing more narrows and a label always jumps); the label's match takes the cursor |
+| Shift+F2 | The same, selecting from the cursor to there |
 | Escape | Cancel |
 
 A jump goes into the jump list, so Alt+Left returns.
@@ -266,12 +266,10 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. Hubert: F2 / Shift+F2 flash jumps (Alt+E, the held seek and the jump
-   list across files are done).
-2. Hubert file browser: cursors and selections instead of marks; Ctrl+A
+1. Hubert file browser: cursors and selections instead of marks; Ctrl+A
    select all.
-3. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
-4. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
+2. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
+3. page: Ctrl+F find; Ctrl+L without history; `history` and `bookmarks`
    commands.
-5. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
+4. Gliver: drop H/J/K/L and the Super+Space prefix; Super+O opens Hubert's
    palette with the programs; Super+Shift+arrows resize.
