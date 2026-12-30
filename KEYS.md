@@ -64,7 +64,7 @@ The same intent has the same key wherever it applies:
 | Ctrl+Left/Right | A word |
 | Ctrl+Up/Down | A paragraph: the start of this or the previous one, of the next one |
 | Ctrl+Home/End | The start, end of the file |
-| Alt+Left, Alt+Right | Back to where the cursor was before its last jump, forward again. A jump is a motion over more than ten lines (a search, a definition, Ctrl+End) or into another file (*planned*: across files) |
+| Alt+Left, Alt+Right | Back to where the cursor was before its last jump, forward again. A jump is a motion over more than ten lines (a search, a definition, Ctrl+End) or into another buffer; one list per window, across files |
 | Ctrl+A, Ctrl+L | Select all; select the line (again: the next one too) |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste |
 | Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y | Undo, redo |
@@ -101,7 +101,7 @@ repeatable hop, and it moves every cursor at once, which flash cannot.
 |---|---|
 | Ctrl+Alt+Right/Left, then a character | To the next, previous occurrence of the character on the line, stopping before it |
 | Ctrl+Alt+Shift+Right/Left, then a character | The same, selecting to there (`dt,` is this, `,`, Delete) |
-| the arrow again, Ctrl+Alt still held | The next occurrence of the same character (*planned*; now: the chord twice) |
+| the arrow again, Ctrl+Alt still held | The next occurrence of the same character (Ctrl+Alt+Right `,` Right Right: the third comma; the character counts with Ctrl+Alt held). After letting go, the chord twice does the same |
 
 The cursor sits between characters, so `f` and `t` are one command: it
 lands before the character, Shift+Right once more takes it in.
@@ -146,7 +146,7 @@ is on (`cursor-lines`).
 | Alt+T | agenda |
 | Alt+P | problems (language servers) |
 | Alt+B | open buffers |
-| Alt+E | the file browser at this file (now on Alt+J) |
+| Alt+E | the file browser at this file |
 
 ### Pickers
 
@@ -266,8 +266,8 @@ page; Enter takes; Alt+Enter takes the text; Escape, Ctrl+G cancel.
 
 ## To do, in order
 
-1. Hubert: Alt+J → Alt+E; seek repeated by the arrow while Ctrl+Alt are
-   held; the jump list across files; F2 / Shift+F2 flash jumps.
+1. Hubert: F2 / Shift+F2 flash jumps (Alt+E, the held seek and the jump
+   list across files are done).
 2. Hubert file browser: cursors and selections instead of marks; Ctrl+A
    select all.
 3. Hubert: editable pages (F2 / Ctrl+S) and the jj log on them.
