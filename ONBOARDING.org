@@ -22,8 +22,8 @@ machine reconfigure
 #+end_src
 
 =machine reconfigure= builds the system and your home and switches to
-them. It can take a while the first time (Rust, Hubert). Log out and in
-again afterwards.
+them. It can take a while the first time (Rust, Hubert). Log out
+(Super+Shift+Q) and in again afterwards.
 
 * 2. Passwords: KeePassXC into passage
 
@@ -110,6 +110,7 @@ Good first questions, asked with a file of =~/machine= open:
 | Keys               | What                                         |
 |--------------------+----------------------------------------------|
 | Super+/            | Gliver's keys (windows)                      |
+| Super+Shift+Q      | log out                                      |
 | Ctrl+Shift+P       | every Hubert command, by name or what it does |
 | Super+O            | start a program                              |
 | Super+Enter, Super+B | a Hubert window, a page window (browser)   |

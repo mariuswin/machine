@@ -232,7 +232,7 @@ Ctrl+Shift+L then End to append to each.
 | Super+D, Super+Shift+D | Remove the container; remove the others |
 | Super+/ | Gliver's keys |
 | Super+Alt+Space | Next keyboard layout |
-| Super+Shift+R, Super+Shift+Q | Reload the config; quit |
+| Super+Shift+R, Super+Shift+Q | Reload the config; log out (Gliver and River end, back to the login prompt) |
 | Super+Shift+Z | Pass every key to the window (again: back) |
 | Volume, mute, brightness keys | wpctl, brightnessctl |
 | Print, Shift+Print | Screenshot of the screen, of a region |
