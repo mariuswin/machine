@@ -144,6 +144,7 @@ is on (`cursor-lines`).
 | Alt+G | vc: the repository (git or jj) |
 | Alt+S | shell |
 | Alt+C | compile |
+| Alt+R | repl: Scheme in the running Hubert (from a terminal: `hubert --repl`) |
 | Alt+T | agenda |
 | Alt+P | problems (language servers) |
 | Alt+B | open buffers |
@@ -194,6 +195,7 @@ Read-only text with single-letter commands; they act on the chosen lines.
 | vc (Alt+G) | Enter open, S stage, U unstage (Shift: everything), D diff, C commit or describe, N new jj change, P push, L log, G again |
 | vc log (L, jj) | F2 edits the log as text, Ctrl+S applies, Escape aborts (below); D the change's diff; G again |
 | shell (Alt+S) | Enter run (or send input), Ctrl+C stop (copy with a selection), Ctrl+R an earlier command |
+| repl (Alt+R) | Enter evaluate (Shift+Enter a new line), Ctrl+C drop it (copy with a selection), Ctrl+R an earlier expression |
 | compile (Alt+C) | Enter go to the error, G again, Ctrl+C stop |
 | agenda (Alt+T) | Enter open, T cycle TODO/NEXT/DONE, D done, G again |
 

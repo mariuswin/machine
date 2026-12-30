@@ -143,7 +143,7 @@
 
 (set-status-line! 'text
   '((modified path) message)
-  (append '(position language) (if agent? '(agent) '()) '(guix-age volume battery clock)))
+  (append '(environment position language) (if agent? '(agent) '()) '(guix-age volume battery clock)))
 
 (set-status-line! 'dired
   '(path message)
