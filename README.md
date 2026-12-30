@@ -5,14 +5,17 @@
 
 # schemium
 
-A Guile desktop where everything is a file: one repository that builds a
-whole computer with [GNU Guix](https://guix.gnu.org), runs
+**[schemium.dev](https://schemium.dev)**
+
+A full desktop, fully declared in Guile Scheme: one repository that builds
+your whole computer with [GNU Guix](https://guix.gnu.org), runs
 [River](https://codeberg.org/river/river) with the
 [Gliver](https://codeberg.org/ebeem/gliver) window manager, and carries
 [Hubert](https://github.com/mariuswin/hubert) (editor and folders, later
-the shell; the assistant [Schemer](https://github.com/mariuswin/schemer)
-can be loaded into it from a private overlay, see below) and
-[page](https://github.com/mariuswin/page) (the browser); kinds (one search
+the shell) and [page](https://github.com/mariuswin/page) (the browser).
+The assistant, [Schemer](https://github.com/mariuswin/schemer), lives inside
+Hubert: its chat is a page you write on, its tools are Hubert's own
+commands, and its edits appear in your text as proposals. Kinds (one search
 over notes, mail, music, bookmarks and passwords) come next. How it is
 built is in [DESIGN.md](DESIGN.md).
 
