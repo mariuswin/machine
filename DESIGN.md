@@ -695,6 +695,13 @@ pass/
 `q pass changed:<2025-01-01` then finds old passwords without decrypting
 anything.
 
+A KeePassXC database moves in with `tools/keepass-to-passage.scm`:
+keepassxc-cli exports it decrypted into a pipe (nothing decrypted on
+disk), and every entry with a password becomes `HOST/USER.age` and its
+record, or `GROUP/TITLE` without a URL. Schemer's keys (entries with
+`service=pi` and `provider=NAME`) also go to `api/NAME`. A second run
+leaves what is already there.
+
 ### Filling a login
 
 1. You press the fill key in page (Ctrl+Shift+L).
