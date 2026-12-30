@@ -9,7 +9,7 @@
 # It asks for the disk, the user and the passwords, then:
 #   1. partitions the disk with parti: EFI system partition (or a BIOS boot
 #      partition) and a LUKS-encrypted btrfs root with @root and @home;
-#   2. puts this repository where the first boot moves it to ~/machine
+#   2. puts this repository where the first boot moves it to ~/schemium
 #      (owned by the user), with host.scm (host name, user, name and e-mail,
 #      time zone, keyboard) and disk.scm beside it;
 #   3. runs `guix system init` with the Guix revision pinned in channels.scm
@@ -107,13 +107,13 @@ fi
 case $user in ''|*[!a-z0-9_-]*|[!a-z_]*) die "login name: lowercase letters, digits, - and _" ;; esac
 [ -n "$full_name" ] || ask full_name "Your full name (for git; may stay empty)" ""
 [ -n "$email" ] || ask email "Your e-mail address (for git; may stay empty)" ""
-[ -n "$host" ] || ask host "Host name" "machine"
+[ -n "$host" ] || ask host "Host name" "schemium"
 [ -n "$timezone" ] || ask timezone "Time zone" "Etc/UTC"
 [ -f "/run/current-system/profile/share/zoneinfo/$timezone" ] || [ -f "/usr/share/zoneinfo/$timezone" ] ||
   echo "warning: time zone $timezone not found on the installer; using it anyway" >&2
 [ -n "$keyboard" ] || ask keyboard "Keyboard layout (e.g. us, de, \"us intl\")" "us"
 
-work=/root/machine-install        # not /tmp: cow-store hides /tmp later
+work=/root/schemium-install        # not /tmp: cow-store hides /tmp later
 mkdir -p "$work"
 chmod 700 "$work"
 
@@ -140,15 +140,15 @@ if [ "$yes" != yes ]; then
   [ "$confirm" = yes ] || die "stopped; nothing was changed"
 fi
 
-say "Fetching the machine repository and parti"
+say "Fetching the Schemium repository and parti"
 if [ -n "$source" ]; then
-  rm -rf "$work/machine"
-  cp -a "$source" "$work/machine"
+  rm -rf "$work/schemium"
+  cp -a "$source" "$work/schemium"
 else
-  rm -rf "$work/machine"
-  guix shell git nss-certs -- git clone --quiet --depth 1 "$repo_url" "$work/machine"
+  rm -rf "$work/schemium"
+  guix shell git nss-certs -- git clone --quiet --depth 1 "$repo_url" "$work/schemium"
 fi
-parti_commit=$(sed -n '/(name .parti)/,/commit/s/.*(commit "\([0-9a-f]*\)").*/\1/p' "$work/machine/channels.scm")
+parti_commit=$(sed -n '/(name .parti)/,/commit/s/.*(commit "\([0-9a-f]*\)").*/\1/p' "$work/schemium/channels.scm")
 if [ -n "$parti" ]; then
   parti_dir=$parti
 else
@@ -198,38 +198,38 @@ parti_cmd run --mode destroy,format,mount --yes "$work/disk.scm"
 
 # The checkout waits here until the first boot moves it into the user's
 # home (system.scm, first-boot-checkout), which does not exist before.
-staged=/mnt/var/lib/machine-checkout
-checkout=/home/$user/machine
+staged=/mnt/var/lib/schemium-checkout
+checkout=/home/$user/schemium
 say "Writing the checkout (moved to $checkout at the first boot)"
 mkdir -p /mnt/var/lib /mnt/etc
 rm -rf "$staged"
-cp -a "$work/machine" "$staged"
+cp -a "$work/schemium" "$staged"
 cp "$work/disk.scm" "$staged/disk.scm"
 # host.scm is data: written by Guile's `write`, so any text is quoted right.
-MACHINE_HOST=$host MACHINE_USER=$user MACHINE_FULL_NAME=$full_name \
-MACHINE_EMAIL=$email MACHINE_CHECKOUT=$checkout MACHINE_STAGED=$staged \
-MACHINE_TIMEZONE=$timezone MACHINE_LOCALE=$locale MACHINE_KEYBOARD=$keyboard \
-MACHINE_SERIAL=$serial_console MACHINE_AUTOLOGIN=$autologin MACHINE_LIBRE=$libre \
+SCHEMIUM_HOST=$host SCHEMIUM_USER=$user SCHEMIUM_FULL_NAME=$full_name \
+SCHEMIUM_EMAIL=$email SCHEMIUM_CHECKOUT=$checkout SCHEMIUM_STAGED=$staged \
+SCHEMIUM_TIMEZONE=$timezone SCHEMIUM_LOCALE=$locale SCHEMIUM_KEYBOARD=$keyboard \
+SCHEMIUM_SERIAL=$serial_console SCHEMIUM_AUTOLOGIN=$autologin SCHEMIUM_LIBRE=$libre \
   guix shell guile -- guile --no-auto-compile -c '
 (use-modules (ice-9 pretty-print))
 (define (env name) (or (getenv name) ""))
 (define (words s) (filter (lambda (w) (not (string-null? w))) (string-split s #\space)))
-(call-with-output-file (string-append (env "MACHINE_STAGED") "/host.scm")
+(call-with-output-file (string-append (env "SCHEMIUM_STAGED") "/host.scm")
   (lambda (port)
     (display ";; This machine, for system.scm and (my settings). Data only: it is\n" port)
     (display ";; read with `read`, never evaluated. Written by install.sh.\n" port)
     (pretty-print
-     `((host-name . ,(env "MACHINE_HOST"))
-       (user . ,(env "MACHINE_USER"))
-       (full-name . ,(env "MACHINE_FULL_NAME"))
-       (email . ,(env "MACHINE_EMAIL"))
-       (checkout . ,(env "MACHINE_CHECKOUT"))
-       (timezone . ,(env "MACHINE_TIMEZONE"))
-       (locale . ,(env "MACHINE_LOCALE"))
-       (keyboard . ,(words (env "MACHINE_KEYBOARD")))
-       (serial-console . ,(string=? (env "MACHINE_SERIAL") "yes"))
-       (autologin . ,(string=? (env "MACHINE_AUTOLOGIN") "yes"))
-       (libre . ,(string=? (env "MACHINE_LIBRE") "yes")))
+     `((host-name . ,(env "SCHEMIUM_HOST"))
+       (user . ,(env "SCHEMIUM_USER"))
+       (full-name . ,(env "SCHEMIUM_FULL_NAME"))
+       (email . ,(env "SCHEMIUM_EMAIL"))
+       (checkout . ,(env "SCHEMIUM_CHECKOUT"))
+       (timezone . ,(env "SCHEMIUM_TIMEZONE"))
+       (locale . ,(env "SCHEMIUM_LOCALE"))
+       (keyboard . ,(words (env "SCHEMIUM_KEYBOARD")))
+       (serial-console . ,(string=? (env "SCHEMIUM_SERIAL") "yes"))
+       (autologin . ,(string=? (env "SCHEMIUM_AUTOLOGIN") "yes"))
+       (libre . ,(string=? (env "SCHEMIUM_LIBRE") "yes")))
      port)))'
 cat "$staged/host.scm"
 
@@ -242,7 +242,7 @@ hash=$(printf '%s\n' "$password" | guix shell guile -- guile --no-auto-compile -
   "(use-modules (ice-9 rdelim)) (display (crypt (read-line) \"\$6\$$salt\$\"))")
 unset password
 case $hash in '$6$'*) ;; *) die "could not hash the password" ;; esac
-( umask 077; printf '%s:%s\n' "$user" "$hash" > /mnt/etc/machine-passwords )
+( umask 077; printf '%s:%s\n' "$user" "$hash" > /mnt/etc/schemium-passwords )
 
 say "Installing (guix system init; this downloads a lot and takes a while)"
 if herd status cow-store >/dev/null 2>&1; then
@@ -285,4 +285,4 @@ if [ -f "$work/luks.key" ]; then
 fi
 
 say "Done. Reboot, unlock the disk, and log in as $user."
-echo "Afterwards, change the machine in ~/machine and run: machine reconfigure"
+echo "Afterwards, change the machine in ~/schemium and run: schemium reconfigure"

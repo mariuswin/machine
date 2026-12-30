@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end test: install the machine with install.sh from the official
+"""End-to-end test: install Schemium with install.sh from the official
 Guix installation image, boot it and check the desktop.
 
 Run through tests/vm/install-test.sh, which provides QEMU, OVMF and xorriso.
@@ -201,7 +201,7 @@ class Shell:
 
     def run(self, command, timeout=120, check=True):
         self.n += 1
-        tag = f"MACHINE{self.n:04d}"
+        tag = f"SCHEMIUM{self.n:04d}"
         self.serial.skip_to_end()
         start = len(self.serial.buf)
         self.serial.send(f"{command}; echo {tag}=$?=\r")
@@ -225,7 +225,7 @@ def serial_shell_on_installer(vm, timeout=600):
     """Switch the installer's console to tty3 (root after Enter) and start an
     interactive shell on ttyS0 from there."""
     command = ("setsid -c bash --norc --noprofile -i <>/dev/ttyS0 >&0 2>&1 & "
-               "sleep 1; echo MACHINE-SERIAL-UP >/dev/ttyS0")
+               "sleep 1; echo SCHEMIUM-SERIAL-UP >/dev/ttyS0")
     deadline = time.time() + timeout
     time.sleep(40)
     while time.time() < deadline:
@@ -235,7 +235,7 @@ def serial_shell_on_installer(vm, timeout=600):
         time.sleep(6)
         vm.qmp.type(command + "\n")
         try:
-            vm.serial.expect("MACHINE-SERIAL-UP", 20)
+            vm.serial.expect("SCHEMIUM-SERIAL-UP", 20)
             shell = Shell(vm.serial)
             shell.setup()
             return shell
@@ -255,13 +255,13 @@ def copy_checkout(src, dst):
 
 
 def make_payload(workdir, parti):
-    """An ISO with this checkout at /machine and parti's at /parti."""
+    """An ISO with this checkout at /schemium and parti's at /parti."""
     root = os.path.join(workdir, "payload")
     shutil.rmtree(root, ignore_errors=True)
-    copy_checkout(TOP, os.path.join(root, "machine"))
+    copy_checkout(TOP, os.path.join(root, "schemium"))
     copy_checkout(parti, os.path.join(root, "parti"))
     iso = os.path.join(workdir, "payload.iso")
-    subprocess.run(["xorriso", "-as", "mkisofs", "-quiet", "-R", "-V", "MACHINE",
+    subprocess.run(["xorriso", "-as", "mkisofs", "-quiet", "-R", "-V", "SCHEMIUM",
                     "-o", iso, root], check=True)
     return iso
 
@@ -282,7 +282,7 @@ def install(args, workdir):
     try:
         sh = serial_shell_on_installer(vm)
         log("shell on the installer's serial port")
-        sh.run("mkdir -p /payload && mount -o ro /dev/disk/by-label/MACHINE /payload")
+        sh.run("mkdir -p /payload && mount -o ro /dev/disk/by-label/SCHEMIUM /payload")
         sh.run(f"printf %s '{PASSPHRASE}' > /root/luks.key && "
                f"printf '%s\\n' '{PASSWORD}' > /root/password")
         sh.run("for i in $(seq 120); do ip -4 addr | grep -q 'inet 10\\.0\\.2\\.' && break; sleep 1; done; "
@@ -291,8 +291,8 @@ def install(args, workdir):
         log("install.sh (parti, then guix time-machine ... system init)")
         t0 = time.time()
         status, out = sh.run(
-            "sh /payload/machine/install.sh --source /payload/machine --parti /payload/parti "
-            f"--disk /dev/vda --user {USER} --full-name 'Test User' --email test@example.org --host machine-test "
+            "sh /payload/schemium/install.sh --source /payload/schemium --parti /payload/parti "
+            f"--disk /dev/vda --user {USER} --full-name 'Test User' --email test@example.org --host schemium-test "
             "--timezone Europe/Berlin --keyboard de --password-file /root/password "
             "--passphrase-file /root/luks.key --yes --serial-console --autologin "
             # tee: the serial transcript (install.log on the host) shows the
@@ -306,9 +306,9 @@ def install(args, workdir):
                              " | sort -u); do echo \"== $f\"; zcat \"$f\" | tail -120; done",
                              check=False)
             raise AssertionError(f"install.sh failed:\n{out[-5000:]}\n{logs}")
-        staged = "/mnt/var/lib/machine-checkout"
+        staged = "/mnt/var/lib/schemium-checkout"
         sh.run(f"test -f {staged}/host.scm && test -f {staged}/disk.scm && "
-               f"test -f /mnt/etc/machine-passwords && cat {staged}/host.scm")
+               f"test -f /mnt/etc/schemium-passwords && cat {staged}/host.scm")
         sh.run("sync")
         vm.serial.send("/run/current-system/profile/sbin/halt\r")
         try:
@@ -366,10 +366,10 @@ def boot(args, workdir, disk, firmware):
         check("root file system is btrfs on LUKS",
               "findmnt -no SOURCE,FSTYPE / | grep -q '^/dev/mapper/cryptroot.* btrfs'")
         check("/home is the @home subvolume", "findmnt -no OPTIONS /home | grep -q 'subvol=/@home'")
-        check("first-boot password file is gone", "test ! -e /etc/machine-passwords")
-        check("the checkout is ~/machine, owned by the user",
-              "test ! -e /var/lib/machine-checkout && test -f ~/machine/host.scm && "
-              "test \"$(stat -c %U ~/machine/system.scm)\" = $USER && command -v machine dev")
+        check("first-boot password file is gone", "test ! -e /etc/schemium-passwords")
+        check("the checkout is ~/schemium, owned by the user",
+              "test ! -e /var/lib/schemium-checkout && test -f ~/schemium/host.scm && "
+              "test \"$(stat -c %U ~/schemium/system.scm)\" = $USER && command -v schemium dev")
         check("git has the name and e-mail", "git config user.name && git config user.email")
         check("sudo works with the chosen password", f"{sudo} true")
         check("root is locked", f"{sudo} passwd -S root | grep -q ' L '")

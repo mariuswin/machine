@@ -98,9 +98,9 @@
 
 ;; "Guix 45 days old" once the Guix pin in channels.scm (the copy Guix Home
 ;; installed, so the running machine's) is older than 30 days: time for
-;; `machine update`. The date is the line `machine update` keeps there.
+;; `schemium update`. The date is the line `schemium update` keeps there.
 (define (guix-pin-date)
-  (let ((file (config-file "machine/channels.scm")))
+  (let ((file (config-file "schemium/channels.scm")))
     (and (file-exists? file)
          (call-with-input-file file
            (lambda (port)

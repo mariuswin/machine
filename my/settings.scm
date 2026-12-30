@@ -18,20 +18,20 @@
 
 ;; A file of this repository: next to this module's folder in a checkout
 ;; (system.scm, home.scm, the nested session), else the copy Guix Home puts
-;; in ~/.config/machine (the module itself is then a link into the store,
+;; in ~/.config/schemium (the module itself is then a link into the store,
 ;; so "next to this file" is the store).
-(define (machine-file name)
+(define (schemium-file name)
   (let ((here (dirname (dirname (or (current-filename) "./my/settings.scm"))))
         (config (or (getenv "XDG_CONFIG_HOME")
                     (string-append (or (getenv "HOME") "") "/.config"))))
     (find file-exists?
           (list (string-append here "/" name)
-                (string-append config "/machine/" name)))))
+                (string-append config "/schemium/" name)))))
 
 (define (read-data name)
   (catch #t
     (lambda ()
-      (let ((file (machine-file name)))
+      (let ((file (schemium-file name)))
         (if file (call-with-input-file file read) '())))
     (lambda _ '())))
 

@@ -1,6 +1,6 @@
 ;;; system.scm: the whole machine (Guix System).
 ;;;
-;;; Build it with bin/machine (or by hand, from this folder):
+;;; Build it with bin/schemium (or by hand, from this folder):
 ;;;   guix time-machine -C channels.scm -- system reconfigure -L . system.scm
 ;;;
 ;;; Two files next to this one belong to one machine and are not in git;
@@ -25,7 +25,7 @@
 (use-package-modules admin base bash glib linux window-management zig-xyz)
 
 ;; This folder. Guix gives loaded files a name; under a plain `load` there
-;; is none, and the folder is the current one (bin/machine changes to it).
+;; is none, and the folder is the current one (bin/schemium changes to it).
 (define here (or (and=> (current-filename) dirname) (getcwd)))
 
 (define host
@@ -98,7 +98,7 @@
           (one-shot? #t)
           (start
            #~(lambda _
-               (let ((file "/etc/machine-passwords"))
+               (let ((file "/etc/schemium-passwords"))
                  ;; Root is locked and the file deleted only once the
                  ;; user's password is set; otherwise the next boot retries.
                  (when (and (file-exists? file)
@@ -111,7 +111,7 @@
                  #t)))))))
 
 ;; The repository belongs to the user (rule 5: git and the rest work on
-;; it as on any folder). install.sh leaves it in /var/lib/machine-checkout,
+;; it as on any folder). install.sh leaves it in /var/lib/schemium-checkout,
 ;; because the home does not exist before the first boot; this moves it to
 ;; `checkout` in host.scm and hands it to the user.
 (define first-boot-checkout
@@ -123,7 +123,7 @@
           (one-shot? #t)
           (start
            #~(lambda _
-               (let ((from "/var/lib/machine-checkout")
+               (let ((from "/var/lib/schemium-checkout")
                      (to #$(host-ref 'checkout #f)))
                  (when (and to (file-exists? from) (not (file-exists? to)))
                    (system* #$(file-append coreutils "/bin/mv") from to)
@@ -142,7 +142,7 @@
     (if (file-exists? file) (load file) '())))
 
 (operating-system
-  (host-name (host-ref 'host-name "machine"))
+  (host-name (host-ref 'host-name "schemium"))
   (timezone (host-ref 'timezone "Etc/UTC"))
   (locale (host-ref 'locale "en_US.utf8"))
   (keyboard-layout keyboard)

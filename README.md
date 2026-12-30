@@ -24,7 +24,7 @@ built is in [DESIGN.md](DESIGN.md).
 > [nonguix](https://gitlab.com/nonguix/nonguix), so Wi-Fi, graphics and
 > the rest work on ordinary hardware, and it trusts nonguix's substitute
 > server for them. To opt out, install with `sh install.sh --libre` (or set
-> `(libre . #t)` in `~/machine/host.scm` and reconfigure): Guix's free
+> `(libre . #t)` in `~/schemium/host.scm` and reconfigure): Guix's free
 > kernel, linux-libre, and no firmware blobs. The nonguix channel is still
 > fetched then, but nothing from it is used.
 
@@ -57,7 +57,7 @@ asks once more before erasing it. Then it:
 2. copies this repository to the new system and writes two files for this
    machine beside it: `host.scm` (host name, user, name and e-mail, time
    zone, keyboard; plain data) and `disk.scm` (the disk, for parti); the
-   first boot moves the copy to `~/machine`, owned by the user;
+   first boot moves the copy to `~/schemium`, owned by the user;
 3. runs `guix system init` with the Guix revision pinned in `channels.scm`,
    through `guix time-machine`, which also sets up the user's home (Guix
    Home).
@@ -92,25 +92,29 @@ sh install.sh --disk /dev/nvme0n1 --user anna --full-name 'Anna Example' \
 
 ## Changing the machine
 
-Everything is in `~/machine`, a git checkout of yours. Edit, then build
+Everything is in `~/schemium`, a git checkout of yours. Edit, then build
 and switch (its `bin` is on `PATH`):
 
 ```sh
-machine reconfigure   # system and home in one go; asks for sudo to switch
-machine update        # newer Guix, parti and nonguix in channels.scm
-machine rollback      # back to the previous generation
+schemium reconfigure  # system and home in one go; asks for sudo to switch
+schemium update       # newer Guix, parti and nonguix in channels.scm
+schemium rollback     # back to the previous generation
 ```
 
 Hubert's status line says "Guix 45 days old" once the pinned Guix is older
-than a month: time for `machine update` and `machine reconfigure`.
+than a month: time for `schemium update` and `schemium reconfigure`.
 
 A machine installed before the checkout moved has it in `/etc/machine`,
-owned by root. Move it once, then add `(checkout . "/home/anna/machine")`
+owned by root. Move it once, then add `(checkout . "/home/anna/schemium")`
 to its `host.scm` and reconfigure:
 
 ```sh
-sudo mv /etc/machine ~/machine && sudo chown -R "$USER:users" ~/machine
+sudo mv /etc/machine ~/schemium && sudo chown -R "$USER:users" ~/schemium
 ```
+
+A machine installed while the checkout was `~/machine` keeps it there (its
+`host.scm` says so). Run `~/machine/bin/schemium reconfigure` once; from
+then on the command is `schemium`.
 
 | File | Holds |
 |---|---|
@@ -127,7 +131,7 @@ sudo mv /etc/machine ~/machine && sudo chown -R "$USER:users" ~/machine
 | `config/page/init.scm` | page's configuration (keys, per-site rules, web search), linked to `~/.config/page/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
-| `bin/machine` | reconfigure, build, update, rollback |
+| `bin/schemium` | reconfigure, build, update, rollback |
 | `bin/dev` | A command in the project's Guix environment (see below) |
 | `private/` | Your private overlay, not in git (see below) |
 | `tests/vm/` | The install test in QEMU |
@@ -139,7 +143,7 @@ configuration can use `(my packages)`.
 
 This repository is public and complete without anything of yours. What
 concerns only you (your name and e-mail are already in `host.scm`) goes in
-`~/machine/private/`, a git repository of your own that this one ignores.
+`~/schemium/private/`, a git repository of your own that this one ignores.
 Every file in it is optional:
 
 | File | Does |
@@ -159,7 +163,7 @@ For example, a `private/home.scm` with two more programs:
 ```
 
 Keep it with `git init` there and a private remote; on a new machine,
-`git clone` it into `~/machine/private` and run `machine reconfigure`.
+`git clone` it into `~/schemium/private` and run `schemium reconfigure`.
 
 ## Project environments
 
@@ -208,7 +212,7 @@ password set and the file gone, root locked, `sudo`, greetd, the home,
 `(my settings)` and the fonts, River and Gliver running, Gliver's log,
 Hubert opening at login, Super+Return opening another Hubert window,
 Super+Shift+Return opening foot, and Gliver coming back after it is killed.
-Screenshots and serial transcripts go to `~/.cache/machine-vm/`. Needs Nix,
+Screenshots and serial transcripts go to `~/.cache/schemium-vm/`. Needs Nix,
 KVM, network access and about an hour; the installation image (1.2 GB) is
 shared with parti's tests in `~/.cache/parti-vm/`. The test logs the user
 in without a password (`--autologin`) and puts a console on the serial port

@@ -26,14 +26,14 @@
              (my settings))
 
 ;; This folder. Guix gives loaded files a name; under a plain `load` there
-;; is none, and the folder is the current one (bin/machine changes to it).
+;; is none, and the folder is the current one (bin/schemium changes to it).
 (define here (or (and=> (current-filename) dirname) (getcwd)))
 
 ;; Where the checkout lives once the machine runs: install.sh builds the
 ;; system from a copy elsewhere and records the final place in host.scm.
 (define checkout (host-ref 'checkout here))
 
-(define (machine-file name)
+(define (schemium-file name)
   (local-file (string-append here "/" name) #:recursive? #t))
 
 (define (exists? name)
@@ -96,26 +96,26 @@
 (define private-config
   (if (exists? "private/config")
       (map (lambda (name)
-             (list name (machine-file (string-append "private/config/" name))))
+             (list name (schemium-file (string-append "private/config/" name))))
            (files-under "private/config"))
       '()))
 
 (define public-config
-  `(("gliver/init.scm" ,(machine-file "config/gliver/init.scm"))
-    ("hubert/init.scm" ,(machine-file "config/hubert/init.scm"))
-    ("hubert/programs.scm" ,(machine-file "config/hubert/programs.scm"))
-    ("page/init.scm" ,(machine-file "config/page/init.scm"))
+  `(("gliver/init.scm" ,(schemium-file "config/gliver/init.scm"))
+    ("hubert/init.scm" ,(schemium-file "config/hubert/init.scm"))
+    ("hubert/programs.scm" ,(schemium-file "config/hubert/programs.scm"))
+    ("page/init.scm" ,(schemium-file "config/page/init.scm"))
     ("foot/foot.ini" ,foot.ini)
     ("git/config" ,git-config)
     ;; (my settings), host.scm and the overlay's settings, for every Guile
     ;; program of the user; channels.scm for the age of the Guix pin.
-    ("machine/my/settings.scm" ,(machine-file "my/settings.scm"))
-    ("machine/channels.scm" ,(machine-file "channels.scm"))
+    ("schemium/my/settings.scm" ,(schemium-file "my/settings.scm"))
+    ("schemium/channels.scm" ,(schemium-file "channels.scm"))
     ,@(if (exists? "host.scm")
-          `(("machine/host.scm" ,(machine-file "host.scm")))
+          `(("schemium/host.scm" ,(schemium-file "host.scm")))
           '())
     ,@(if (exists? "private/settings.scm")
-          `(("machine/private/settings.scm" ,(machine-file "private/settings.scm")))
+          `(("schemium/private/settings.scm" ,(schemium-file "private/settings.scm")))
           '())))
 
 (home-environment
@@ -180,9 +180,9 @@
              (append (remove (lambda (entry) (assoc (car entry) private-config))
                              public-config)
                      private-config))
-    (simple-service 'machine-environment home-environment-variables-service-type
-                    `(("GUILE_LOAD_PATH" . "$HOME/.config/machine:$GUILE_LOAD_PATH")
-                      ;; machine and dev, straight from the checkout.
+    (simple-service 'schemium-environment home-environment-variables-service-type
+                    `(("GUILE_LOAD_PATH" . "$HOME/.config/schemium:$GUILE_LOAD_PATH")
+                      ;; schemium and dev, straight from the checkout.
                       ("PATH" . ,(string-append checkout "/bin:$PATH"))
                       ("EDITOR" . ,editor)
                       ("VISUAL" . ,editor)

@@ -1,21 +1,21 @@
 #!/bin/sh
 # Build and update this machine. Run as the user, from anywhere; uses the
-# checkout the script lives in (normally ~/machine, on PATH as `machine`).
+# checkout the script lives in (normally ~/schemium, on PATH as `schemium`).
 #
-#   machine reconfigure   build system.scm (and the user's home) and switch
+#   schemium reconfigure  build system.scm (and the user's home) and switch
 #                         to it; asks for sudo only to switch
-#   machine build         only build it, to see that it builds
-#   machine update        move channels.scm to the newest Guix, parti and
+#   schemium build        only build it, to see that it builds
+#   schemium update       move channels.scm to the newest Guix, parti and
 #                         nonguix commits (then run reconfigure)
-#   machine rollback      back to the previous system generation (sudo)
+#   schemium rollback     back to the previous system generation (sudo)
 #
 # reconfigure and build fetch the Guix of channels.scm as the user, into
-# ~/.cache/machine/guix (guix pull -p), so root fetches nothing; run as
+# ~/.cache/schemium/guix (guix pull -p), so root fetches nothing; run as
 # root (a rescue shell), reconfigure uses guix time-machine instead.
 set -eu
 dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$dir"
-profile=${XDG_CACHE_HOME:-$HOME/.cache}/machine/guix
+profile=${XDG_CACHE_HOME:-$HOME/.cache}/schemium/guix
 
 # The Guix pinned in channels.scm, as a profile of the user's; pulled
 # only when the profile's commits differ from channels.scm's.

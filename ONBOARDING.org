@@ -1,7 +1,7 @@
 #+TITLE: Onboarding: the first hour on Schemium
 
 The steps after the first boot, in order, to copy and run. The checkout is
-=~/machine=; this file is in it. Keys are in [[file:KEYS.md][KEYS.md]], how
+=~/schemium=; this file is in it. Keys are in [[file:KEYS.md][KEYS.md]], how
 the machine works in [[file:DESIGN.md][DESIGN.md]].
 
 * 1. Bring the machine up to date
@@ -10,7 +10,7 @@ Unlock the disk at the boot prompt, log in, then in a terminal (Super+Enter
 opens Hubert, Alt+S its shell; Super+Shift+Enter opens foot):
 
 #+begin_src sh
-cd ~/machine
+cd ~/schemium
 # Fetch over https (no SSH key needed: the repository is public), push
 # over SSH once the key is set up (step 3).
 git remote set-url origin https://github.com/mariuswin/schemium
@@ -18,10 +18,14 @@ git remote set-url --push origin git@github.com:mariuswin/schemium.git
 git pull
 # host.scm and disk.scm are yours (a copied checkout may have them as root's)
 sudo chown "$USER" host.scm disk.scm
-machine reconfigure
+schemium reconfigure
 #+end_src
 
-=machine reconfigure= builds the system and your home and switches to
+On a machine installed while the checkout was =~/machine=, it stays
+there (=host.scm= says so): =cd ~/machine= instead, and the first time
+run =bin/schemium reconfigure=; afterwards =schemium= is on =PATH=.
+
+=schemium reconfigure= builds the system and your home and switches to
 them. It can take a while the first time (Rust, Hubert). Log out
 (Super+Shift+Q) and in again afterwards.
 
@@ -33,7 +37,7 @@ nothing decrypted is written to disk.
 
 #+begin_src sh
 DB=~/path/to/Passwords.kdbx        # your KeePassXC database
-cd ~/machine
+cd ~/schemium
 guix shell keepassxc age pass-age guile -- \
   guile tools/keepass-to-passage.scm "$DB"
 # with a key file: add  --key-file FILE
@@ -54,7 +58,7 @@ command writes every key its SSH agent uses to =~/.ssh= (mode 600):
 
 #+begin_src sh
 guix shell keepassxc python -- sh -c \
-  'keepassxc-cli export -f xml "$0" | python3 ~/machine/tools/keepass-ssh-keys.py ~/.ssh' "$DB"
+  'keepassxc-cli export -f xml "$0" | python3 ~/schemium/tools/keepass-ssh-keys.py ~/.ssh' "$DB"
 #+end_src
 
 Or by hand: find the entry and the attachment's name, then write it to
@@ -98,7 +102,7 @@ edits come as proposals: Ctrl+Enter accepts, =reject-proposal= undoes.
 - Your default provider is set in =private/config/hubert/private.scm=.
 - After changing keys or options: =agent-restart=.
 
-Good first questions, asked with a file of =~/machine= open:
+Good first questions, asked with a file of =~/schemium= open:
 
 - "Explain what system.scm and home.scm set up, briefly."
 - "Which keys should I learn first? Read KEYS.md."
@@ -129,7 +133,7 @@ If an old home was copied along, its visible folders are in place and its
 dot files and folders are in =~/nixos-home=. Move over what you need, one
 at a time; files Guix Home manages (=.bashrc=, =.config/git=, Hubert's,
 Gliver's and page's config) stay as they are, and changes to them go into
-=~/machine= instead.
+=~/schemium= instead.
 
 #+begin_src sh
 ls -a ~/nixos-home
@@ -138,6 +142,6 @@ mv ~/nixos-home/.mozilla ~/          # for example
 
 * 7. Changing the machine
 
-Edit the files in =~/machine= (a private overlay goes in
-=~/machine/private=), then =machine reconfigure=. =machine rollback= goes
+Edit the files in =~/schemium= (a private overlay goes in
+=~/schemium/private=), then =schemium reconfigure=. =schemium rollback= goes
 back one generation; older ones are in the boot menu.

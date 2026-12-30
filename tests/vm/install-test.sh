@@ -23,4 +23,4 @@ exec nix shell nixpkgs#python3 nixpkgs#qemu_kvm nixpkgs#xorriso nixpkgs#git -c \
   python3 "$top/tests/vm/install-test.py" \
     --iso "$iso" --parti "$parti" \
     --ovmf-code "$ovmf/FV/OVMF_CODE.fd" --ovmf-vars "$ovmf/FV/OVMF_VARS.fd" \
-    --workdir "${MACHINE_VM_WORKDIR:-$HOME/.cache/machine-vm}" "$@"
+    --workdir "${SCHEMIUM_VM_WORKDIR:-$HOME/.cache/schemium-vm}" "$@"

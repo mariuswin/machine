@@ -68,26 +68,26 @@ The installation image's River is too old for Gliver (0.3.12; Gliver needs
 pinned in `channels.scm` (River 0.5.1), through `guix time-machine`.
 
 The passwords typed during installation are hashed on the installer and
-written to a root-only file, `/etc/machine-passwords`, that the first boot
+written to a root-only file, `/etc/schemium-passwords`, that the first boot
 reads with `chpasswd -e` and deletes, so they never enter the
 world-readable store. The first boot also locks root; the user is in
 `wheel` and uses `sudo`.
 
 The installer also asks for the user's full name and e-mail address (both
 may stay empty), for git. It builds the system from a copy of the
-repository in `/var/lib/machine-checkout`, because the user's home does not
+repository in `/var/lib/schemium-checkout`, because the user's home does not
 exist before the first boot; the first boot (`first-boot-checkout` in
-`system.scm`) moves it to `~/machine` and gives it to the user.
+`system.scm`) moves it to `~/schemium` and gives it to the user.
 
 ### The repository
 
-The repository is an ordinary git checkout owned by the user, `~/machine`
+The repository is an ordinary git checkout owned by the user, `~/schemium`
 (the place is recorded as `checkout` in `host.scm`). Its `bin` folder is on
-`PATH`, so `machine reconfigure` rebuilds system and home in one go: it
+`PATH`, so `schemium reconfigure` rebuilds system and home in one go: it
 fetches the Guix pinned in `channels.scm` as the user (`guix pull -p
-~/.cache/machine/guix`) and uses `sudo` only to switch, with that Guix's
+~/.cache/schemium/guix`) and uses `sudo` only to switch, with that Guix's
 `guix system reconfigure`. Root fetches nothing and owns nothing in the
-checkout. Run as root (a rescue shell), `machine reconfigure` falls back to
+checkout. Run as root (a rescue shell), `schemium reconfigure` falls back to
 `guix time-machine`. The repository doubles as a Guix channel
 (`.guix-channel`), so another configuration can use `(my packages)`.
 
@@ -98,7 +98,7 @@ schemium/
 ├── home.scm               packages, services, config files (Guix Home)
 ├── install.sh             the installer
 ├── bin/
-│   ├── machine            reconfigure, build, update, rollback
+│   ├── schemium           reconfigure, build, update, rollback
 │   └── dev                a command in a project's Guix environment
 ├── my/
 │   ├── settings.scm       fonts, colours, terminal, keyboard
@@ -155,7 +155,7 @@ The overlay uses only existing mechanisms: Guix services (rule 1: Guix
 Home stays the one owner of the home), `load` of a Guile file, data read
 with `read` (rule 3). A file in `private/config/` with the same name as a
 public one replaces it (`private/config/git/config`, for example). Errors
-in the overlay stop `machine reconfigure`, as errors in the public files
+in the overlay stop `schemium reconfigure`, as errors in the public files
 do. Personal paths (a checkout of one's own projects), account settings,
 per-site rules and extra programs belong there; secrets do not (rule 4:
 they stay in passage). The overlay of this machine's author, for example,
@@ -192,7 +192,7 @@ is set once (each value can be overridden by the private overlay's
 ```
 
 Guix Home puts a copy of it, of `host.scm`, of the overlay's
-`settings.scm` and of `channels.scm` in `~/.config/machine` and adds that
+`settings.scm` and of `channels.scm` in `~/.config/schemium` and adds that
 folder to `GUILE_LOAD_PATH`. Programs must start without it:
 they import it with `(false-if-exception (resolve-interface '(my
 settings)))` and fall back to their own defaults. Guix Home also links the
@@ -401,14 +401,14 @@ On this machine Hubert uses its paper flavour (`config/hubert/init.scm`)
 with one change: a status line instead of the running head, because
 Gliver shows no bar. Its segments, from the right: the clock, the battery,
 the volume, and, once the Guix pin is older than 30 days, a reminder such
-as "Guix 45 days old" (time for `machine update`). A `tick` hook moves the
+as "Guix 45 days old" (time for `schemium update`). A `tick` hook moves the
 clock every ten seconds without input.
 
 - A segment must not wait, so the volume comes from `wpctl get-volume`
   run as a child process, again whenever `pactl subscribe` reports a
   change of an output, and on every tick.
 - The pin's date is the line `;; Guix commit of 2026-12-23` in
-  `channels.scm`, which `machine update` keeps (it fetches the one commit
+  `channels.scm`, which `schemium update` keeps (it fetches the one commit
   object to learn its date). Hubert reads the copy Guix Home installed, so
   the reminder goes once the machine runs the newer Guix.
 
