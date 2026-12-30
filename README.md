@@ -19,6 +19,11 @@ commands, and its edits appear in your text as proposals. Kinds (one search
 over notes, mail, music, bookmarks and passwords) come next. How it is
 built is in [DESIGN.md](DESIGN.md).
 
+<p align="center">
+  <img src="docs/img/desktop.png" alt="The Schemium desktop: Hubert with system.scm on the left, the page browser with schemium.dev on the right, black and white tabs on top" width="860"><br>
+  <sub>Gliver with two stacks side by side: Hubert on the machine's own <code>system.scm</code>, and page on schemium.dev. Taken in the <a href="#how-the-session-runs">nested session</a>.</sub>
+</p>
+
 > **Experimental.** The installer erases the disk you give it. Try it in a
 > virtual machine first (see [Testing](#testing)).
 
