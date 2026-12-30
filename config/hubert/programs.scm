@@ -8,7 +8,7 @@
 ;;; command, found by its name or its DOC; COMMAND runs with sh, outside
 ;;; Hubert; #:terminal runs it in (option 'terminal), foot.
 
-(define-program 'page "page" "The web browser, page: a new window with its picker.")
+(define-program 'page "page" "The web browser, page: a new window asking for a URL or a search.")
 (define-program 'icecat "icecat" "IceCat, the second web browser (Firefox).")
 (define-program 'foot "foot" "A terminal, for full-screen programs.")
 (define-program 'htop "htop" "Processes and their CPU and memory use (in a terminal)."
