@@ -20,11 +20,6 @@ over notes, mail, music, bookmarks and passwords) come next. How it is
 built is in [DESIGN.md](DESIGN.md).
 
 <p align="center">
-  <img src="docs/img/desktop.png" alt="The Schemium desktop: Hubert with system.scm on the left, the page browser with schemium.dev on the right, black and white tabs on top" width="860"><br>
-  <sub>Gliver with two stacks side by side: Hubert on the machine's own <code>system.scm</code>, and page on schemium.dev. Taken in the <a href="#how-the-session-runs">nested session</a>.</sub>
-</p>
-
-<p align="center">
   <a href="docs/media/schemium-demo.mp4"><img src="docs/media/schemium-demo.gif" alt="Screen recording: an Org file opens in Hubert, the screen splits and page loads schemium.dev, the agent is asked to check a table, and its correction is accepted in the file" width="860"></a><br>
   <sub>One session, keyboard only: open a paper in Hubert, split, start page, ask the agent to check a table, accept its correction. The model's answer is scripted for the recording; the tool calls and the proposal are real. Waits are shortened. <a href="docs/media/schemium-demo.mp4">Full video (MP4)</a></sub>
 </p>
