@@ -32,6 +32,9 @@
 #   --passphrase-file F the disk passphrase (whole file), instead of asking
 #   --source DIR        this repository from DIR instead of cloning it
 #   --parti DIR         parti from DIR instead of cloning it
+#   --substitute-url U  ask this substitute server first, e.g. a machine
+#                       that has built this system (guix publish)
+#   --substitute-key F  that server's public key, authorized for the install
 #   --yes               do not ask before erasing the disk
 #   --serial-console    console on ttyS0 too (for tests in a VM)
 #   --autologin         log the user in without a password (for tests)
@@ -42,7 +45,7 @@ parti_url=https://github.com/mariuswin/parti
 
 disk='' user='' full_name='' email='' host='' timezone='' keyboard='' locale=en_US.utf8
 encrypt=yes password_file='' passphrase_file='' source='' parti='' yes=''
-serial_console=no autologin=no libre=no
+serial_console=no autologin=no libre=no substitute_url='' substitute_key=''
 
 die() { echo "install.sh: $*" >&2; exit 1; }
 say() { printf '\n==> %s\n' "$*"; }
@@ -63,6 +66,8 @@ while [ $# -gt 0 ]; do
     --passphrase-file) passphrase_file=$2; shift ;;
     --source) source=$2; shift ;;
     --parti) parti=$2; shift ;;
+    --substitute-url) substitute_url=$2; shift ;;
+    --substitute-key) substitute_key=$2; shift ;;
     --yes) yes=yes ;;
     --serial-console) serial_console=yes ;;
     --autologin) autologin=yes ;;
@@ -256,9 +261,18 @@ done
 # nonguix's kernel comes from its substitute server (key in my/nonguix.pub)
 # instead of being compiled here; the installed system trusts it too.
 substitutes=''
+urls='https://bordeaux.guix.gnu.org https://ci.guix.gnu.org'
 if [ "$libre" = no ]; then
   guix archive --authorize < my/nonguix.pub
-  substitutes="--substitute-urls=https://bordeaux.guix.gnu.org https://ci.guix.gnu.org https://substitutes.nonguix.org"
+  urls="$urls https://substitutes.nonguix.org"
+fi
+# Another machine's store first (--substitute-url), for what it has built.
+if [ -n "$substitute_url" ]; then
+  [ -z "$substitute_key" ] || guix archive --authorize < "$substitute_key"
+  urls="$substitute_url $urls"
+fi
+if [ "$libre" = no ] || [ -n "$substitute_url" ]; then
+  substitutes="--substitute-urls=$urls"
 fi
 # A download that stalls is given up after half an hour (not the daemon's
 # hour), and then built from source (--fallback) instead of failing.
