@@ -140,6 +140,7 @@ is on (`cursor-lines`).
 
 | Keys | Place |
 |---|---|
+| Alt+A | the assistant: its page `*agent*`, with your selection |
 | Alt+G | vc: the repository (git or jj) |
 | Alt+S | shell |
 | Alt+C | compile |
@@ -262,3 +263,6 @@ wider form of a page search), Alt+letters.
 
 In a prompt: Down/Up, Tab/Shift+Tab move; PageDown/PageUp a page; Enter
 takes; Alt+Enter takes the text; Escape cancels.
+
+
+note for later: F2 in text is kinda redundant and more janky than C-f BUT C-f currently has no highlight to occurrence

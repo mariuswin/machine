@@ -121,7 +121,7 @@
 (home-environment
  (packages
   (append
-   (list gliver page hubert)
+   (list gliver page hubert schemer)
    (specifications->packages
     '(;; Terminal for full-screen programs. page is the browser; IceCat
       ;; stays as a second one until page has been the browser for a week.

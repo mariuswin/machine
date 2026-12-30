@@ -130,9 +130,20 @@
                   ""))))
     guix-age-text))
 
+;; The assistant (Schemer, the package schemer): Alt+A turns to its page
+;; *agent* and takes the selection along; the segment shows its model and
+;; costs. Its model, limit and private folders are options (see Schemer's
+;; README); a private overlay sets them in private.scm.
+(define agent-file
+  (string-append (getenv "HOME") "/.guix-home/profile/share/schemer/hubert/agent.scm"))
+(define agent? (file-exists? agent-file))
+(when agent?
+  (load agent-file)
+  (bind! global-map "Alt+KeyA" 'agent-ask))
+
 (set-status-line! 'text
   '((modified path) message)
-  '(position language guix-age volume battery clock))
+  (append '(position language) (if agent? '(agent) '()) '(guix-age volume battery clock)))
 
 (set-status-line! 'dired
   '(path message)
