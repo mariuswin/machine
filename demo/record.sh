@@ -267,11 +267,11 @@ flavour_picture() { # NAME
   picture "$1"; save "$1"
 }
 scene_flavour() { set_stage "$1"; settings="((flavour . $1))"; flavour_picture "flavour-$1"; }
-# The README's own example of a flavour, as it is written there.
+# The example of a flavour of your own in the docs, as it is written there.
 scene_gaps() {
   set_stage gaps
-  settings=$(sed -n '/^((flavour \. mine)/,/^```/p' "$schemium/README.md" | sed '$d')
-  [ -n "$settings" ] || { echo "gaps: no example in README.md" >&2; exit 1; }
+  settings=$(sed -n '/^((flavour \. mine)/,/^```/p' "$schemium/docs/flavours.md" | sed '$d')
+  [ -n "$settings" ] || { echo "gaps: no example in docs/flavours.md" >&2; exit 1; }
   flavour_picture example-gaps
 }
 
