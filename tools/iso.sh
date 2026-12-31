@@ -56,6 +56,7 @@ cache=${SCHEMIUM_GUIX_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/schemium-guix}
 mkdir -p "$cache"/{gnu/store,var/guix,var/log,home,tmp,etc-guix,stage}
 
 # The files of the checkout, a made-up machine, and parti at its pin.
+commit=$(git rev-parse --short HEAD)      # now: the checkout may move on meanwhile
 stage=$cache/stage
 rm -rf "$stage"
 # A checkout with its newest commit, so `git pull` works once installed.
@@ -109,7 +110,7 @@ bwrap --tmpfs / --ro-bind /nix /nix --ro-bind-try /bin /bin --ro-bind-try /usr /
 
 if [ "${1:-iso}" = iso ]; then
   mkdir -p iso
-  name=iso/schemium-$(date +%Y-%m-%d)-$(git rev-parse --short HEAD).iso
+  name=iso/schemium-$(date +%Y-%m-%d)-$commit.iso
   cp "$cache$(readlink "$cache/tmp/iso")" "$name"
   chmod u+w "$name"
   (cd iso && sha256sum "$(basename "$name")" > "$(basename "$name").sha256")

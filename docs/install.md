@@ -51,18 +51,27 @@ key, the assistant's keys, the keys to learn) is in
 
 ## From an image of its own
 
-`nix run .#iso` (on any Linux with Nix, without root) makes an installation
-image with all of Schemium on it, in `iso/`: the pinned Guix, the standard
-kernel with firmware for Wi-Fi, and every program already built, so that an
-install copies from the stick instead of downloading and compiling. Write
-it to a USB stick (this erases the stick), boot from it, press Enter, and:
+The [installation image](https://schemium.dev/download/schemium.iso) (4.7 GB,
+[checksum](https://schemium.dev/download/schemium.iso.sha256)) has all of Schemium
+on it: the pinned Guix, the standard kernel with firmware for Wi-Fi, and
+every program already built, so that an install copies from the stick
+instead of downloading and compiling (45 minutes in a virtual machine). Write it to a USB stick (this erases
+the stick), with the name of your stick for `sdX`:
+
+```sh
+sha256sum -c schemium-*.iso.sha256
+sudo dd if=schemium-….iso of=/dev/sdX bs=4M status=progress
+```
+
+Turn off Secure Boot, boot from the stick, press Enter, and:
 
 ```sh
 nmtui               # Wi-Fi; a cable works by itself
 install-schemium    # the same questions as above
 ```
 
-The first image takes hours (it compiles Rust and Hubert) and some 40 GB in
+`nix run .#iso` (on any Linux with Nix, without root) makes such an image
+yourself, in `iso/`. The first image takes hours (it compiles Rust and Hubert) and some 40 GB in
 `~/.cache/schemium-guix`; the next ones only build what changed. It holds
 what git knows, never `private/`, `host.scm` or `disk.scm`.
 

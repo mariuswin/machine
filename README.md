@@ -39,7 +39,18 @@ the status line:
 > **Experimental, and the installer erases the disk you give it.** Try it in
 > a virtual machine first.
 
-Boot the [Guix System installation image](https://guix.gnu.org/download/)
+[Download the installation image](https://schemium.dev/download/schemium.iso)
+(4.7 GB, [checksum](https://schemium.dev/download/schemium.iso.sha256)).
+Every program is on it, already built; copying took 45 minutes in our test.
+Write it to a USB stick (this erases the stick), turn off Secure Boot, start
+from the stick, and:
+
+```sh
+nmtui               # Wi-Fi; a cable works by itself
+install-schemium
+```
+
+Or boot the [Guix System installation image](https://guix.gnu.org/download/)
 (1.5.0 or later), switch to a text console (Ctrl+Alt+F3), connect to the
 network, and as root:
 
