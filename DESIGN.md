@@ -314,8 +314,7 @@ is authorized). `dev` (`bin/dev`, on `PATH`) adds only what is missing:
   coreutils and certificates. Each line in `.fhs` is one more `guix shell`
   option, such as `--share=~/.npm` for npm's cache.
 - Hubert reads the same files by itself: language servers, compile and the
-  shell page run with the project's tools (its README, "Project
-  environments"). It loads them once and keeps the variables, and asks
+  shell page run with the project's tools (its [docs/code.md](https://github.com/mariuswin/hubert/blob/main/docs/code.md#project-environments)). It loads them once and keeps the variables, and asks
   before it runs a project's file, and again when the file has changed;
   `dev` does not ask, because there you typed the command. `.fhs` projects
   need the container, so Hubert leaves them to `dev`.

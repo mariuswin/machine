@@ -46,6 +46,8 @@ Previews of every file on light and dark backgrounds, with the icon at 64,
 | `schemium-wordmark-light.svg`, `-dark.svg` | tile and the name SCHEMIUM beside it, for headers |
 | `schemium-icon-light.svg`, `-dark.svg` | symbol only, heavier, for favicons and 16 to 48 px |
 | `schemium-avatar.svg` | monochrome on an opaque square (GitHub avatar, splash) |
+| `github-avatar.png` (B only) | the icon at 1024 px, for a GitHub account, whose picture is cut to a circle |
+| `social-preview.png` (B only) | the wordmark at 1280 by 640 px, for the repository's social preview (Settings, by hand: GitHub has no API for it) |
 
 In a README, light and dark together:
 
