@@ -1,0 +1,107 @@
+"""Types on a virtual keyboard with a real US layout, so programs see the
+same key codes as from a keyboard (wtype makes up its own).
+
+    python3 keyboard.py STEP...
+
+ctrl+shift+p   a key, with modifiers    3*down      a key three times
+type:some text letter by letter         sleep:1.5   seconds
+mark:NAME      print NAME and the milliseconds since $T0
+hold           stay plugged in and type nothing. A seat whose last keyboard goes
+               is set up again, and loses keys: a scene keeps one plugged in.
+"""
+import os
+import sys
+import time
+
+from proto.virtual_keyboard_unstable_v1 import ZwpVirtualKeyboardManagerV1
+from proto.wayland import WlSeat
+from pywayland.client import Display
+
+# Linux key codes.
+KEYS = dict(esc=1, backspace=14, tab=15, enter=28, space=57, f3=61, home=102, up=103,
+            pageup=104, left=105, right=106, end=107, down=108, pagedown=109)
+for row, first in (("1234567890-=", 2), ("qwertyuiop[]", 16), ("asdfghjkl;'`", 30),
+                   ("\\zxcvbnm,./", 43)):
+    KEYS.update((c, first + i) for i, c in enumerate(row))
+SHIFTED = dict(zip('!@#$%^&*()_+{}:"~|<>?', "1234567890-=[];'`\\,./"))
+MODIFIERS = dict(shift=(42, 1), ctrl=(29, 4), alt=(56, 8), super=(125, 64))
+
+display = Display()
+display.connect()
+registry = display.get_registry()
+found = {}
+
+
+def announce(reg, name, interface, version):
+    for cls in (ZwpVirtualKeyboardManagerV1, WlSeat):
+        if interface == cls.name:
+            found[cls] = reg.bind(name, cls, 1)
+
+
+registry.dispatcher["global"] = announce
+display.dispatch(block=True)
+display.roundtrip()
+keyboard = found[ZwpVirtualKeyboardManagerV1].create_virtual_keyboard(found[WlSeat])
+keymap = open(os.environ["DEMO_KEYMAP"], "rb").read() + b"\0"
+fd = os.memfd_create("keymap")
+os.write(fd, keymap)
+keyboard.keymap(1, fd, len(keymap))
+display.roundtrip()
+time.sleep(0.15)
+start = time.monotonic()
+
+
+def now():
+    return int((time.monotonic() - start) * 1000)
+
+
+def press(key, mods=()):
+    held = 0
+    for m in mods:
+        keyboard.key(now(), MODIFIERS[m][0], 1)
+        held |= MODIFIERS[m][1]
+    keyboard.modifiers(held, 0, 0, 0)
+    keyboard.key(now(), KEYS[key], 1)
+    display.roundtrip()
+    time.sleep(0.012)
+    keyboard.key(now(), KEYS[key], 0)
+    for m in mods:
+        keyboard.key(now(), MODIFIERS[m][0], 0)
+    keyboard.modifiers(0, 0, 0, 0)
+    display.roundtrip()
+    time.sleep(0.012)
+
+
+def write(text):
+    for c in text:
+        if c == " ":
+            press("space")
+        elif c in SHIFTED:
+            press(SHIFTED[c], ["shift"])
+        else:
+            press(c.lower(), ["shift"] if c.isupper() else [])
+        time.sleep(0.035)
+
+
+for step in sys.argv[1:]:
+    if step == "hold":
+        while display.dispatch(block=True) != -1:
+            pass
+        break
+    kind, _, rest = step.partition(":")
+    if rest and kind == "mark":
+        print(rest, int(time.time() * 1000) - int(os.environ["T0"]), flush=True)
+    elif rest and kind == "sleep":
+        time.sleep(float(rest))
+    elif rest and kind == "type":
+        write(rest)
+    else:
+        times, star, keys = step.partition("*")
+        times, keys = (int(times), keys) if star and times.isdigit() else (1, step)
+        *mods, key = keys.split("+")
+        for _ in range(times):
+            press(key, mods)
+            time.sleep(0.1)
+time.sleep(0.15)
+sys.stdout.flush()
+os._exit(0)  # pywayland's own clean-up can crash

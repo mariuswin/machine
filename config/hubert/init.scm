@@ -38,7 +38,7 @@
   "Like a code editor: one monospaced face, full width, markup as it is
 written, in the palette of (my settings)."
   (let ((face (list (setting 'font-code "Cascadia Code") "Cascadia Mono")))
-    (set-fonts! 'text face 'code face 'ui face 'size 17))
+    (set-fonts! 'text face 'code face 'ui face 'size (setting 'text-size 17)))
   (set-option! 'light-theme 'light)
   (set-option! 'dark-theme 'dark)
   (set-option! 'measure #f)

@@ -112,6 +112,7 @@ schemium/
 │   ├── hubert/init.scm
 │   └── page/init.scm
 ├── tools/                 the generators
+├── demo/                  films and pictures of the READMEs and the website: `nix run .#demo`
 ├── tests/vm/              the install test in QEMU
 ├── host.scm, disk.scm     this machine only, written by install.sh
 └── private/               the private overlay, a repository of its own
@@ -189,7 +190,7 @@ environment overrides the choice, to try one in the nested session.
 |---|---|
 | Hubert | its `paper` flavour, or the `coder` one in `config/hubert/init.scm` with a theme made from the palette; the drawing on the page |
 | Gliver | tabs, borders, notifications, key hints |
-| page | the picker's colours and font; a dark flavour tells WebKit to prefer dark, so sites with a dark look show it |
+| page | the picker, the same as Hubert's (colours, faces, sizes); a dark flavour tells WebKit to prefer dark, so sites with a dark look show it |
 | foot | the whole `foot.ini` (`foot-ini`), for Guix Home and the nested session |
 
 Guix Home puts a copy of it, of `host.scm`, of the overlay's
@@ -575,8 +576,8 @@ libraries), GTK 4 and WebKitGTK 6.0. Nothing available fitted as it was:
 
 - No browser chrome: no tab bar, address bar, bookmark menu, history page
   or title bar. The title is in Gliver's tabs.
-- Opening: Super+B, or Ctrl+L in page, shows a picker over bookmarks and
-  history. Text that matches none is a URL or a web search.
+- Opening: Ctrl+L asks for an address or a web search; the `bookmarks` and
+  `history` commands pick from those. The picker is the same as Hubert's.
 - New windows: Ctrl+click and links that ask for a new tab open a new
   window, which Gliver puts in the same stack.
 - Back and forward work within a window. The list lives in memory and ends

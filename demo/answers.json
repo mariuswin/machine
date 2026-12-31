@@ -1,0 +1,27 @@
+[
+ {
+  "calls": [
+   [
+    "read-file",
+    {
+     "path": "~/notes/cylinder.org"
+    }
+   ]
+  ]
+ },
+ {
+  "calls": [
+   [
+    "propose-edit",
+    {
+     "path": "~/notes/cylinder.org",
+     "old": "|    60 | in between        |                       1.73 | -1.00 |",
+     "new": "|    60 | in between        |                       1.73 | -2.00 |"
+    }
+   ]
+  ]
+ },
+ {
+  "text": "One value is off. At 60° the formula gives\n\n$$ c_p = 1 - 4 \\sin^2 60^\\circ = 1 - 4 \\cdot 0.75 = -2 $$\n\nbut the table says -1.00. The other rows agree:\n\n| Angle | Table | Formula |\n|------:|------:|--------:|\n|     0 |  1.00 |    1.00 |\n|    30 |  0.00 |    0.00 |\n|    60 | -1.00 | **-2.00** |\n|    90 | -3.00 |   -3.00 |\n|   180 |  1.00 |    1.00 |\n\nTo check it yourself:\n\n```scheme\n(define (cp deg)\n  (- 1 (* 4 (expt (sin (* deg (/ pi 180))) 2))))\n```\n\nI proposed **-2.00** in `cylinder.org`. Ctrl+Enter there accepts it."
+ }
+]

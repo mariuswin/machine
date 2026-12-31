@@ -3,6 +3,7 @@
 # open in it, with the machine's configuration (config/, my/settings.scm).
 #
 #   nix run .#nested            # from a checkout of this repository
+#   nix run .#demo              # record the films and pictures (demo/)
 #
 # The machine itself is built by Guix (system.scm, home.scm); this flake
 # is only for trying the session elsewhere. Gliver is the same commit as
@@ -96,6 +97,39 @@
           };
         };
 
+        # What demo/keyboard.py needs: a US keymap and the protocols as
+        # Python modules.
+        demo-keyboard = pkgs.runCommand "demo-keyboard" {
+          nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pywayland ])) pkgs.libxkbcommon pkgs.pkg-config pkgs.wayland-scanner ];
+        } ''
+          mkdir -p $out/proto
+          python3 -m pywayland.scanner -o $out/proto \
+            -i ${pkgs.wayland-scanner}/share/wayland/wayland.xml \
+               ${pkgs.wtype.src}/protocol/virtual-keyboard-unstable-v1.xml
+          XKB_CONFIG_ROOT=${pkgs.xkeyboard_config}/share/X11/xkb \
+            xkbcli compile-keymap --layout us > $out/us.xkb
+        '';
+
+        # `nix run .#demo`: the films and pictures (demo/README.md). Runs the
+        # script of the checkout it is started in.
+        demo = pkgs.writeShellApplication {
+          name = "schemium-demo";
+          runtimeInputs = with pkgs; [
+            sway wf-recorder grim ffmpeg gifski imagemagick bubblewrap dbus git
+            guile procps gnutar foot nix (python3.withPackages (p: [ p.pywayland ]))
+          ];
+          runtimeEnv = {
+            DEMO_NESTED = "${nested}/bin/schemium-nested";
+            DEMO_PAGE = "${page-run}/bin/page";
+            DEMO_FONTS = "${fonts-conf}";
+            DEMO_KEYBOARD = "${demo-keyboard}";
+          };
+          text = ''
+            [ -f demo/record.sh ] || { echo "start it in a checkout of schemium" >&2; exit 1; }
+            exec bash demo/record.sh "$@"
+          '';
+        };
+
         default = nested;
       });
 
@@ -103,6 +137,10 @@
         nested = {
           type = "app";
           program = "${self.packages.${pkgs.system}.nested}/bin/schemium-nested";
+        };
+        demo = {
+          type = "app";
+          program = "${self.packages.${pkgs.system}.demo}/bin/schemium-demo";
         };
         default = self.apps.${pkgs.system}.nested;
       });

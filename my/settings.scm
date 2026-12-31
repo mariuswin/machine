@@ -18,7 +18,7 @@
   #:use-module (ice-9 match)
   #:use-module (srfi srfi-1)
   #:export (flavour flavours palette dark? coder? foot-ini
-            font-text font-code font-ui font-size theme color-paper color-ink
+            font-text font-code font-ui font-picker font-size text-size theme color-paper color-ink
             page-drawing wallpaper wallpaper-margin border-width
             keyboard-layouts terminal host-ref private-ref schemium-file))
 
@@ -27,7 +27,11 @@
 ;; in ~/.config/schemium (the module itself is then a link into the store,
 ;; so "next to this file" is the store).
 (define (schemium-file name)
-  (let ((here (dirname (dirname (or (current-filename) "./my/settings.scm"))))
+  ;; (current-filename is relative to the load path once Guile has compiled
+  ;; the module, so the load path says where it is.)
+  (let ((here (dirname (dirname (or (%search-load-path "my/settings.scm")
+                                    (current-filename)
+                                    "./my/settings.scm"))))
         (config (or (getenv "XDG_CONFIG_HOME")
                     (string-append (or (getenv "HOME") "") "/.config"))))
     (find file-exists?
@@ -77,6 +81,8 @@
                (cyan . "#2f5f63"))
       (theme . paper-light)
       (font-text . "Libertinus Serif")
+      (font-picker . ("NewComputerModern" "Libertinus Serif"))
+      (text-size . 19)
       (page-drawing . "village")
       (border-width . 0))
      (nord
@@ -120,6 +126,11 @@
 (define font-text (flavour-ref 'font-text font-code))
 (define font-ui (flavour-ref 'font-ui "Iosevka"))
 (define font-size (flavour-ref 'font-size 11))
+;; The pickers of Hubert and page: their faces (the first one installed is
+;; used), and the size of the text in Hubert and of what you type in a
+;; picker, in pixels. (Hubert's paper flavour has the same values built in.)
+(define font-picker (flavour-ref 'font-picker (list font-code "Cascadia Mono")))
+(define text-size (flavour-ref 'text-size 17))
 ;; Hubert's theme; `schemium` is made of the palette (config/hubert/init.scm).
 (define theme (flavour-ref 'theme 'schemium))
 ;; Page and ink: Gliver's tabs, page's picker, notifications.

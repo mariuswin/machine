@@ -187,6 +187,7 @@ then on the command is `schemium`.
 | `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
 | `my/nonguix.pub` | nonguix's substitute signing key |
 | `my/helix-grammars.scm` | Tree-sitter grammars for Hubert's highlighting, generated from helix's `languages.toml` by `tools/gen-grammars.py` |
+| `demo/` | Makes the films and pictures here, in Hubert's and page's READMEs and on schemium.dev: `nix run .#demo` ([how](demo/README.md)) |
 | `config/gliver/init.scm` | Gliver's configuration, linked to `~/.config/gliver/` |
 | `config/page/init.scm` | page's configuration (keys, per-site rules, web search), linked to `~/.config/page/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |

@@ -1,8 +1,8 @@
 ;;; page: ~/.config/page/init.scm (linked there by Guix Home).
 ;;;
-;;; page has no browser chrome. Ctrl+L opens the picker over bookmarks
-;;; (~/marks) and history (~/history.scm); text that matches none is a URL
-;;; or a web search. Ctrl+Shift+P lists every command. Fonts and
+;;; page has no browser chrome. Ctrl+L asks for an address or a web search;
+;;; Ctrl+Shift+P lists every command, `bookmarks` (~/marks) and `history`
+;;; (~/history.scm) among them, in the same picker as Hubert's. Fonts and
 ;;; colours come from (my settings).
 ;;;
 ;;; This file runs in a module that sees (page config) and (page browser).

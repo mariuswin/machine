@@ -5,3 +5,5 @@ __pycache__/
 /.claude/
 # The private overlay: its own repository, never part of this one.
 /private/
+# Fresh films and pictures, before `nix run .#demo -- --install`.
+/demo/out/

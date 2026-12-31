@@ -1,0 +1,36 @@
+#+title: Flow past a cylinder
+
+The oldest problem in the book, and still the first one to run: a round body in
+a uniform stream. Without viscosity it has an *exact solution*, which makes it a
+good place to check a mesh, a scheme, or a new plot.
+
+* Potential flow
+
+Far away the fluid moves with $U_infinity$, and the wall at $r = R$ is a streamline.
+Both conditions together leave one stream function, written here in Typst:
+
+$$ psi(r, theta) = U_infinity (r - R^2 / r) sin theta $$
+
+[[file:fig/streamlines.png]]
+
+The flow is /fastest at the shoulder/, twice the free stream, and stands still at
+the front and at the back.
+
+** Pressure on the wall
+
+Bernoulli's equation turns speed into a pressure coefficient, this time in LaTeX:
+
+$$ c_p = \frac{p - p_\infty}{\frac{1}{2} \rho U_\infty^2} = 1 - 4 \sin^2 \theta $$
+
+| Angle | Where             | Speed $u slash U_infinity$ | $c_p$ |
+|-------+-------------------+----------------------------+-------|
+|     0 | rear stagnation   |                       0.00 |  1.00 |
+|    30 | free-stream speed |                       1.00 |  0.00 |
+|    60 | in between        |                       1.73 | -1.00 |
+|    90 | shoulder          |                       2.00 | -3.00 |
+|   180 | front stagnation  |                       0.00 |  1.00 |
+
+[[file:fig/pressure.png]]
+
+- [X] Exact solution and its pressure
+- [ ] The same body at $"Re" = 100$, with a real wake
