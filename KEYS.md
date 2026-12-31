@@ -132,7 +132,10 @@ is on (`cursor-lines`).
 | Ctrl+Shift+F, Ctrl+Alt+F | Text in the project; a fixed string in the project |
 | Ctrl+Shift+P | Every command by name or description, programs included (`config/hubert/programs.scm`); a page's commands only on that page |
 | F12, Alt+. | Go to the definition |
-| Alt+I | What the language server knows about the symbol |
+| Alt+I | The problem at the cursor, else what the language server knows about the name |
+| Ctrl+Space | Complete the name at the cursor |
+| Shift+F6 | Rename the symbol, everywhere in the project |
+| Alt+Shift+F | Format the file |
 | F8, Shift+F8 | Next, previous error |
 | Ctrl+Plus, Ctrl+Minus, Ctrl+0 | Zoom |
 
@@ -142,13 +145,23 @@ is on (`cursor-lines`).
 |---|---|
 | Alt+A | the assistant: its page `*agent*`, with your selection |
 | Alt+G | vc: the repository (git or jj) |
-| Alt+S | shell |
+| Alt+Shift+G | the vc folder: a jj repository's history as folders and diffs |
+| Alt+S, Alt+Shift+S | shell: the next one, a new one |
 | Alt+C | compile |
 | Alt+R | repl: Scheme in the running Hubert; `,to gliver`, `,to page` and `,to services` turn to the others (from a terminal: `schemium repl PART`) |
 | Alt+T | agenda |
 | Alt+P | problems (language servers) |
 | Alt+B | open buffers |
 | Alt+E | the file browser at this file |
+| Alt+F | find a thing: notes, bookmarks, projects, files (Alt+Enter: search their text too) |
+
+### Help
+
+| Keys | Action |
+|---|---|
+| F1, then a key | What that key does here, without doing it |
+| Shift+F1 | Any command, option, keymap, hook or procedure |
+| Ctrl+F1 | Every key that works here |
 
 ### Pickers
 
@@ -210,7 +223,10 @@ Read-only text with single-letter commands; they act on the chosen lines.
 |---|---|
 | vc (Alt+G) | Enter open, S stage, U unstage (Shift: everything), D diff, C commit or describe, N new jj change, P push, L log, G again |
 | vc log (L, jj) | F2 edits the log as text, Ctrl+S applies, Escape aborts (below); D the change's diff; G again |
-| shell (Alt+S) | Enter run (or send input), Ctrl+C stop (copy with a selection), Ctrl+R an earlier command |
+| vc folder (Alt+Shift+G) | the file browser's keys and the editor's; Ctrl+Z takes back the last change to the history, F5 reads it again, F12 in a diff goes to that line |
+| find (Alt+Enter in Alt+F) | Enter open, F2 rename, Delete trash, F change the search, G again |
+| help (F1) | Enter follow the name, Backspace back |
+| shell (Alt+S) | Enter run (or send input; in the output: open the path), Shift+Enter a new line, Up/Down earlier commands that start like this, Tab complete, Ctrl+R pick an earlier one, Ctrl+C stop (copy with a selection), Ctrl+D end of input, F8/Shift+F8 the places in the output, Ctrl+W close |
 | repl (Alt+R) | Enter evaluate (Shift+Enter a new line), Ctrl+C drop it (copy with a selection), Ctrl+R an earlier expression; `,help` lists `,doc`, `,source`, `,apropos` and `,to`; `(in 'page …)` is a value from there |
 | compile (Alt+C) | Enter go to the error, G again, Ctrl+C stop |
 | agenda (Alt+T) | Enter open, T cycle TODO/NEXT/DONE, D done, G again |

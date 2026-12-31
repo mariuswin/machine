@@ -142,6 +142,25 @@ The first hour after that (passwords from KeePassXC into passage, the SSH
 key, the assistant's keys, the keys to learn) is in
 [ONBOARDING.org](ONBOARDING.org), as commands to copy.
 
+### From an image of its own
+
+`nix run .#iso` (on any Linux with Nix, without root) makes an installation
+image with all of Schemium on it, in `iso/`: the pinned Guix, the standard
+kernel with firmware for Wi-Fi, and every program already built, so that an
+install copies from the stick instead of downloading and compiling. Write
+it to a USB stick (this erases the stick), boot from it, press Enter, and:
+
+```sh
+nmtui               # Wi-Fi; a cable works by itself
+install-schemium    # the same questions as above
+```
+
+The first image takes hours (it compiles Rust and Hubert) and some 40 GB in
+`~/.cache/schemium-guix`; the next ones only build what changed. It holds
+what git knows, never `private/`, `host.scm` or `disk.scm`.
+
+### Without questions
+
 Every question has an option (`sh install.sh --help`), for example:
 
 ```sh
@@ -192,6 +211,7 @@ then on the command is `schemium`.
 | `config/page/init.scm` | page's configuration (keys, per-site rules, web search), linked to `~/.config/page/` |
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
+| `installer.scm`, `tools/iso.sh` | The installation image (`nix run .#iso`) |
 | `bin/schemium` | reconfigure, build, update, rollback, repl |
 | `bin/dev` | A command in the project's Guix environment (see below) |
 | `private/` | Your private overlay, not in git (see below) |
@@ -301,6 +321,10 @@ KVM, network access and about an hour; the installation image (1.2 GB) is
 shared with parti's tests in `~/.cache/parti-vm/`. The test logs the user
 in without a password (`--autologin`) and puts a console on the serial port
 (`--serial-console`); a normal install does neither.
+
+`tests/vm/install-test.sh --own-iso iso/schemium-….iso` does the same with
+[an image of our own](#from-an-image-of-its-own), and writes what was not on
+it to `not-on-the-image.txt`.
 
 ## Next steps
 

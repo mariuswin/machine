@@ -29,9 +29,11 @@
 (define (schemium-file name)
   ;; (current-filename is relative to the load path once Guile has compiled
   ;; the module, so the load path says where it is.)
-  (let ((here (dirname (dirname (or (%search-load-path "my/settings.scm")
-                                    (current-filename)
-                                    "./my/settings.scm"))))
+  ;; Links are followed: modules/my is one to my/.
+  (let ((here (dirname (dirname (let ((file (or (%search-load-path "my/settings.scm")
+                                                (current-filename)
+                                                "./my/settings.scm")))
+                                  (or (false-if-exception (canonicalize-path file)) file)))))
         (config (or (getenv "XDG_CONFIG_HOME")
                     (string-append (or (getenv "HOME") "") "/.config"))))
     (find file-exists?

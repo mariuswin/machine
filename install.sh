@@ -47,6 +47,18 @@ disk='' user='' full_name='' email='' host='' timezone='' keyboard='' locale=en_
 encrypt=yes password_file='' passphrase_file='' source='' parti='' yes=''
 serial_console=no autologin=no libre=no substitute_url='' substitute_key=''
 
+# On Schemium's own image (installer.scm) guix is already the pinned one,
+# with its channels, and the tools are installed: nothing to fetch for them.
+iso=${SCHEMIUM_ISO:-no}
+with() { # with PACKAGE... -- COMMAND...
+  if [ "$iso" = yes ]; then
+    while [ "$1" != -- ]; do shift; done
+    shift; "$@"
+  else
+    guix shell "$@"
+  fi
+}
+
 die() { echo "install.sh: $*" >&2; exit 1; }
 say() { printf '\n==> %s\n' "$*"; }
 
@@ -144,9 +156,10 @@ say "Fetching the Schemium repository and parti"
 if [ -n "$source" ]; then
   rm -rf "$work/schemium"
   cp -a "$source" "$work/schemium"
+  chmod -R u+w "$work/schemium"            # a store copy is read-only
 else
   rm -rf "$work/schemium"
-  guix shell git nss-certs -- git clone --quiet --depth 1 "$repo_url" "$work/schemium"
+  with git nss-certs -- git clone --quiet --depth 1 "$repo_url" "$work/schemium"
 fi
 parti_commit=$(sed -n '/(name .parti)/,/commit/s/.*(commit "\([0-9a-f]*\)").*/\1/p' "$work/schemium/channels.scm")
 if [ -n "$parti" ]; then
@@ -154,7 +167,7 @@ if [ -n "$parti" ]; then
 else
   parti_dir=$work/parti
   rm -rf "$parti_dir"
-  guix shell git nss-certs -- sh -c "git clone --quiet '$parti_url' '$parti_dir' &&
+  with git nss-certs -- sh -c "git clone --quiet '$parti_url' '$parti_dir' &&
     git -C '$parti_dir' checkout --quiet '$parti_commit'"
 fi
 
@@ -191,7 +204,7 @@ EOF
 cat "$work/disk.scm"
 
 tools="guile parted cryptsetup lvm2 btrfs-progs dosfstools e2fsprogs util-linux"
-parti_cmd() { guix shell $tools -- "$parti_dir/bin/parti" "$@"; }
+parti_cmd() { with $tools -- "$parti_dir/bin/parti" "$@"; }
 
 say "Erasing, partitioning and mounting $disk"
 parti_cmd run --mode destroy,format,mount --yes "$work/disk.scm"
@@ -210,7 +223,7 @@ SCHEMIUM_HOST=$host SCHEMIUM_USER=$user SCHEMIUM_FULL_NAME=$full_name \
 SCHEMIUM_EMAIL=$email SCHEMIUM_CHECKOUT=$checkout SCHEMIUM_STAGED=$staged \
 SCHEMIUM_TIMEZONE=$timezone SCHEMIUM_LOCALE=$locale SCHEMIUM_KEYBOARD=$keyboard \
 SCHEMIUM_SERIAL=$serial_console SCHEMIUM_AUTOLOGIN=$autologin SCHEMIUM_LIBRE=$libre \
-  guix shell guile -- guile --no-auto-compile -c '
+  with guile -- guile --no-auto-compile -c '
 (use-modules (ice-9 pretty-print))
 (define (env name) (or (getenv name) ""))
 (define (words s) (filter (lambda (w) (not (string-null? w))) (string-split s #\space)))
@@ -238,7 +251,7 @@ cat "$staged/host.scm"
 # No "n" in the salt: chpasswd in shadow 4.19 rejects salts containing it
 # (its hash regex has [^$:\\n], a literal backslash-n).
 salt=$(head -c 18 /dev/urandom | base64 | tr -d '/+=n' | cut -c1-16)
-hash=$(printf '%s\n' "$password" | guix shell guile -- guile --no-auto-compile -c \
+hash=$(printf '%s\n' "$password" | with guile -- guile --no-auto-compile -c \
   "(use-modules (ice-9 rdelim)) (display (crypt (read-line) \"\$6\$$salt\$\"))")
 unset password
 case $hash in '$6$'*) ;; *) die "could not hash the password" ;; esac
@@ -265,10 +278,12 @@ fi
 if [ "$libre" = no ] || [ -n "$substitute_url" ]; then
   substitutes="--substitute-urls=$urls"
 fi
+pinned() { guix time-machine ${substitutes:+"$substitutes"} -C channels.scm -- "$@"; }
+if [ "$iso" = yes ]; then pinned() { guix "$@"; }; fi
 # Fetch the pinned channels first, retrying: Codeberg sometimes answers the
 # large clone with 504. system init then uses the cached checkout.
 tries=0
-until guix time-machine ${substitutes:+"$substitutes"} -C channels.scm -- describe; do
+until pinned describe; do
   tries=$((tries + 1))
   [ "$tries" -lt 3 ] || die "could not fetch the channels in channels.scm"
   say "Fetching the channels failed; trying again in 30 s"
@@ -276,9 +291,8 @@ until guix time-machine ${substitutes:+"$substitutes"} -C channels.scm -- descri
 done
 # A download that stalls is given up after half an hour (not the daemon's
 # hour), and then built from source (--fallback) instead of failing.
-guix time-machine ${substitutes:+"$substitutes"} -C channels.scm -- \
-  system init --fallback --max-silent-time=1800 ${substitutes:+"$substitutes"} \
-  -L "$staged" system.scm /mnt
+pinned system init --fallback --max-silent-time=1800 ${substitutes:+"$substitutes"} \
+  -L "$staged/modules" system.scm /mnt
 
 if [ -f "$work/luks.key" ]; then
   shred -u "$work/luks.key" 2>/dev/null || rm -f "$work/luks.key"

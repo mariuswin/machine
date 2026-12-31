@@ -79,6 +79,20 @@ repository in `/var/lib/schemium-checkout`, because the user's home does not
 exist before the first boot; the first boot (`first-boot-checkout` in
 `system.scm`) moves it to `~/schemium` and gives it to the user.
 
+**The image.** `nix run .#iso` (`tools/iso.sh`) builds an installation image
+from `installer.scm`: Guix's `make-installation-os` with the pinned Guix as
+its Guix, the standard kernel and firmware, NetworkManager, this repository,
+parti, and the closure of a whole Schemium as a garbage-collector root, so
+`install-schemium` (install.sh with `SCHEMIUM_ISO=yes`) finds nearly
+everything in the image's store. Only what depends on the answers (names,
+disks, menus) is built during the install.
+
+It is made on a machine without Guix: guix-daemon runs in a bubblewrap
+sandbox as an ordinary user, with a store of its own mounted at
+`/gnu/store`. The image is built for a made-up machine (`host.scm`,
+`disk.scm` written by the script) from the files git knows, so nothing
+private gets onto it.
+
 ### The repository
 
 The repository is an ordinary git checkout owned by the user, `~/schemium`
@@ -97,6 +111,7 @@ schemium/
 ├── system.scm             kernel, disks, users, greetd, services
 ├── home.scm               packages, services, config files (Guix Home)
 ├── install.sh             the installer
+├── installer.scm          the installation image: `nix run .#iso`
 ├── bin/
 │   ├── schemium           reconfigure, build, update, rollback
 │   └── dev                a command in a project's Guix environment
@@ -107,6 +122,8 @@ schemium/
 │   ├── rust-crates.scm    Hubert's crates (generated)
 │   ├── helix-grammars.scm tree-sitter grammars (generated)
 │   └── nonguix.pub        nonguix's substitute key
+├── modules/              Guix's load path (-L): only a link to my/, since Guix
+│                          runs every .scm file below it
 ├── config/
 │   ├── gliver/init.scm
 │   ├── hubert/init.scm
@@ -509,52 +526,31 @@ Recent files, folders and open buffers stay as they are.
 
 ## Shell
 
-*Not built yet.* The shell is a Hubert buffer, like eshell in Emacs. You
-type a line, the output appears as ordinary text, and every editor command
-works on it: search, selection, copying, opening a path under the cursor.
+The shell is a page in Hubert (Alt+S), like eshell in Emacs. You type a
+line, the output appears as ordinary text, and every editor command works on
+it: search, selection, copying, opening a path under the cursor.
 
-```
-~/projects/hubert $ git status --short
- M app/src/main.rs
-~/projects/hubert $ (length (q 'notes (field 'tags "guix")))
-14
-~/projects/hubert $ q mail since:1d
-```
+- It is a Bash of your own with your `~/.bashrc`, one running process per
+  page, so cd, variables and functions last between lines. Several can be
+  open, each in its own window if you like.
+- Output arrives as it is produced, with its colours. Ctrl+C with no
+  selection stops the command.
+- What you type is edited by Hubert; the finished line goes to Bash. The
+  history and completion are pickers.
+- Passwords go straight to the program that asks, and are neither shown nor
+  kept.
+- Programs such as htop and vim need a whole screen. Hubert offers to show
+  them in a terminal (foot), and the page goes on when they end.
+- A page has the tools of the project whose folder it is in.
 
-- A line that starts with `(` is Guile. Any other line goes to Bash.
-- Output arrives as it is produced. Ctrl+C with no selection stops the
-  command.
-- Several shells can be open, each in its own window.
-
-Hubert owns the prompt, aliases, command history and completion, and sends
-only the finished line to Bash. All of it is set in init.scm:
-
-```scheme
-(set-option! 'shell-prompt (lambda (dir status) (format #f "~a $ " dir)))
-(define-alias "gs" "git status --short")
-(define-shell-command (note title)
-  "Start a new note."
-  (edit-file (string-append "~/notes/" title ".md")))
-```
-
-Each shell buffer keeps one Bash process running, so cd, variables and
-functions last between lines. Guile lines run in a separate Guile process in
-the same folder, where a mistake cannot hurt the editor.
-
-Programs such as htop and vim cannot draw in a text buffer. They get an
-ordinary terminal window (foot, Super+Shift+Return), placed like any other
-window. Programs on a short list open there by themselves:
-
-```scheme
-(set-option! 'full-screen-programs '("htop" "vim" "less"))
-```
+Scheme has a page of its own, the repl (Alt+R), instead of lines that start
+with `(` in the shell. The keys are in [KEYS.md](KEYS.md), the options in
+Hubert's README.
 
 Later, Gash instead of Bash: since version 0.3.0 Gash is a language inside
 Guile (`,L sh` switches a Guile prompt to shell syntax), so Hubert could
 load it as a library. It is not ready yet; its README calls it extremely
-limited and slow. To keep the switch cheap, Hubert reaches Bash through one
-small interface: run a line, stream its output, stop it, report the folder
-and exit status. Try Gash behind that interface when a new version appears,
+limited and slow. Try it again when a new version appears,
 and switch once it handles a normal week of your commands.
 
 Bash stays the login shell and /bin/sh. The Linux text console with Bash is
@@ -618,9 +614,9 @@ Details (keys, record formats, filling logins) are in page's
 
 ## Kinds
 
-*Not built yet as a shared library.* Hubert's repository has a first q with
-note, file and pass kinds, not yet in the pinned Hubert; the shared
-`(sys kinds)` is still to come.
+*First version, in Hubert only.* Alt+F and the find page search notes,
+bookmarks, projects and files; the shared `(sys kinds)`, and mail and music,
+are still to come.
 
 A kind is a folder plus a few Guile functions: how to list its things, which
 fields they have, and what open, delete and rename do.
@@ -815,8 +811,8 @@ Each step is useful alone, and the riskiest questions come early.
 | 1 | Guix machine with River, Gliver, a browser and a terminal | You work in it for a week | Built; the week is open |
 | 2 | Hubert on Guile, one window | Existing tests pass, scrolling meets 120 Hz, start-up within 100 ms of the Chez version | Done, packaged here |
 | 3 | Hubert with many windows | Two windows edit one buffer, arranged by Gliver | One process with many windows; one buffer in two windows open |
-| 4 | Shell buffer running Bash | You do a week's work in it and open the terminal only for full-screen programs | Open |
-| 5 | Kinds and q, with files, notes and bookmarks | One picker finds all three, and rename works from a list | First q in Hubert's repository |
+| 4 | Shell buffer running Bash | You do a week's work in it and open the terminal only for full-screen programs | Built; the week is open |
+| 5 | Kinds and q, with files, notes and bookmarks | One picker finds all three, and rename works from a list | Built (Alt+F); in use from now on |
 | 6 | Password kind, copying to the clipboard | No secret appears in search results or on disk | passage installed |
 | 7 | page with bookmarks, history and password filling | It is your browser for a week, and a look-alike host is refused | Built and the default browser; the week is open |
 | 8 | Mail kind | You read, answer and archive a week of mail in Hubert | Open |
@@ -827,13 +823,8 @@ step above depends on it.
 
 Also to do, outside that order:
 
-- **An installation image of our own**, made with `guix system image`,
-  carrying the system's whole store closure (Hubert, helix-runtime, Gliver
-  and the rest, already built) and Guix at the revision in `channels.scm`.
-  `install.sh` then copies from the stick instead of downloading, building
-  Hubert (about 10 min) and helix-runtime (about 3.5 min), and running
-  `guix time-machine`. The goal is an install in under 10 minutes. Later
-  perhaps a substitute server of our own (`guix publish`) for updates.
+- **A substitute server of our own** (`guix publish`) for updates, so that
+  a machine downloads Hubert and its Rust instead of compiling them.
 - **Disks that move between computers** (USB SSDs): GRUB at the
   removable-media path `EFI/BOOT/BOOTX64.EFI` as well
   (`grub-efi-removable-bootloader`), so any PC's firmware finds it.

@@ -2,7 +2,7 @@
 ;;;
 ;;; system.scm applies this for the user named in host.scm (through
 ;;; guix-home-service-type), so one `guix system reconfigure` does both.
-;;; It also works alone: guix home reconfigure -L . home.scm
+;;; It also works alone: guix home reconfigure -L modules home.scm
 ;;;
 ;;; A private overlay in private/ (its own repository, ignored by this one)
 ;;; adds to it when present: private/home.scm is a list of Guix Home
@@ -123,8 +123,10 @@
       ;; stays as a second one until page has been the browser for a week.
       "foot" "icecat"
       ;; xdg-open (Hubert opens files and links with it) and passage, the
-      ;; password store page fills logins from.
-      "xdg-utils" "pass-age"
+      ;; password store page fills logins from. KeePassXC beside it.
+      "xdg-utils" "pass-age" "keepassxc"
+      ;; Hubert's .vc folder (Alt+Shift+G).
+      "jujutsu"
       ;; Fonts from (my settings).
       "font-libertinus" "font-microsoft-cascadia" "font-new-computer-modern"
       "font-iosevka" "font-dejavu"

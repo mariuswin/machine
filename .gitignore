@@ -7,3 +7,5 @@ __pycache__/
 /private/
 # Fresh films and pictures, before `nix run .#demo -- --install`.
 /demo/out/
+# Installation images (`nix run .#iso`).
+/iso/

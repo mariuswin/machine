@@ -275,23 +275,27 @@ def install(args, workdir):
     shutil.copy(args.ovmf_vars, vars_)
     os.chmod(vars_, 0o644)
     firmware = (args.ovmf_code, vars_)
-    payload = make_payload(workdir, args.parti)
+    # Our own image has everything on it, the official one gets a second CD.
+    payload = [] if args.own_iso else [make_payload(workdir, args.parti)]
 
     log("booting the installation image")
-    vm = VM(workdir, "install", firmware, disk, cdroms=(args.iso, payload), memory=8192)
+    vm = VM(workdir, "install", firmware, disk, cdroms=(args.iso, *payload), memory=8192)
     try:
         sh = serial_shell_on_installer(vm)
         log("shell on the installer's serial port")
-        sh.run("mkdir -p /payload && mount -o ro /dev/disk/by-label/SCHEMIUM /payload")
+        if payload:
+            sh.run("mkdir -p /payload && mount -o ro /dev/disk/by-label/SCHEMIUM /payload")
         sh.run(f"printf %s '{PASSPHRASE}' > /root/luks.key && "
                f"printf '%s\\n' '{PASSWORD}' > /root/password")
         sh.run("for i in $(seq 120); do ip -4 addr | grep -q 'inet 10\\.0\\.2\\.' && break; sleep 1; done; "
                "ip -4 addr | grep 'inet 10\\.0\\.2\\.'", timeout=150)
         sh.run("guix describe", check=False)
-        log("install.sh (parti, then guix time-machine ... system init)")
+        installer = ("install-schemium" if args.own_iso else
+                     "sh /payload/schemium/install.sh --source /payload/schemium --parti /payload/parti")
+        log(f"{installer.split()[0]} (parti, then guix system init)")
         t0 = time.time()
         status, out = sh.run(
-            "sh /payload/schemium/install.sh --source /payload/schemium --parti /payload/parti "
+            f"{installer} "
             f"--disk /dev/vda --user {USER} --full-name 'Test User' --email test@example.org --host schemium-test "
             "--timezone Europe/Berlin --keyboard de --password-file /root/password "
             "--passphrase-file /root/luks.key --yes --serial-console --autologin "
@@ -300,6 +304,11 @@ def install(args, workdir):
             "2>&1 | tee /root/install.log; s=${PIPESTATUS[0]}; tail -60 /root/install.log; (exit $s)",
             timeout=args.install_timeout, check=False)
         log(f"install.sh exited with {status} after {int(time.time() - t0)} s")
+        # What was not on the image: downloads, and what had to be built.
+        _, missing = sh.run("tr '\\r' '\\n' < /root/install.log | grep -aE '^(downloading|building|substituting) ' | "
+                            "sed 's|/gnu/store/[a-z0-9]*-||' | sort -u", check=False)
+        with open(os.path.join(workdir, "not-on-the-image.txt"), "w") as f:
+            f.write(missing)
         if status != 0:
             # The build logs live in the installer's RAM; show them now.
             _, logs = sh.run("for f in $(grep -ao \"/var/log/guix/drvs/[^']*\" /root/install.log"
@@ -439,7 +448,8 @@ def main():
     p.add_argument("--iso", required=True)
     p.add_argument("--ovmf-code", required=True)
     p.add_argument("--ovmf-vars", required=True)
-    p.add_argument("--parti", required=True, help="parti checkout")
+    p.add_argument("--parti", help="parti checkout")
+    p.add_argument("--own-iso", action="store_true", help="--iso is Schemium's own image (nix run .#iso)")
     p.add_argument("--workdir", required=True)
     p.add_argument("--install-timeout", type=int, default=4 * 3600)
     p.add_argument("--boot-only", action="store_true",

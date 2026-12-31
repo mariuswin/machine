@@ -3,6 +3,7 @@
 # open in it, with the machine's configuration (config/, my/settings.scm).
 #
 #   nix run .#nested            # from a checkout of this repository
+#   nix run .#iso               # build the installation image (iso/)
 #   nix run .#demo              # record the films and pictures (demo/)
 #
 # The machine itself is built by Guix (system.scm, home.scm); this flake
@@ -130,6 +131,20 @@
           '';
         };
 
+        # `nix run .#iso`: the installation image (tools/iso.sh, installer.scm).
+        iso = pkgs.writeShellApplication {
+          name = "schemium-iso";
+          runtimeInputs = with pkgs; [ guix bubblewrap git gnutar gnugrep gnused coreutils findutils bash cacert ];
+          runtimeEnv = {
+            GUIX_KEYS = "${pkgs.guix}/share/guix";
+            CERTS = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+          };
+          text = ''
+            [ -f tools/iso.sh ] || { echo "start it in a checkout of schemium" >&2; exit 1; }
+            exec bash tools/iso.sh "$@"
+          '';
+        };
+
         default = nested;
       });
 
@@ -141,6 +156,10 @@
         demo = {
           type = "app";
           program = "${self.packages.${pkgs.system}.demo}/bin/schemium-demo";
+        };
+        iso = {
+          type = "app";
+          program = "${self.packages.${pkgs.system}.iso}/bin/schemium-iso";
         };
         default = self.apps.${pkgs.system}.nested;
       });

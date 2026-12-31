@@ -36,12 +36,12 @@ pinned_guix() {
 case ${1-} in
   reconfigure)
     if [ "$(id -u)" = 0 ]; then
-      guix time-machine -C "$dir/channels.scm" -- system reconfigure -L "$dir" "$dir/system.scm"
+      guix time-machine -C "$dir/channels.scm" -- system reconfigure -L "$dir/modules" "$dir/system.scm"
     else
       pinned_guix
-      sudo "$profile/bin/guix" system reconfigure -L "$dir" "$dir/system.scm"
+      sudo "$profile/bin/guix" system reconfigure -L "$dir/modules" "$dir/system.scm"
     fi ;;
-  build) pinned_guix; "$profile/bin/guix" system build -L "$dir" "$dir/system.scm" ;;
+  build) pinned_guix; "$profile/bin/guix" system build -L "$dir/modules" "$dir/system.scm" ;;
   rollback) sudo guix system roll-back ;;
   repl)
     shift

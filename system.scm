@@ -1,7 +1,11 @@
 ;;; system.scm: the whole machine (Guix System).
 ;;;
 ;;; Build it with bin/schemium (or by hand, from this folder):
-;;;   guix time-machine -C channels.scm -- system reconfigure -L . system.scm
+;;;   guix time-machine -C channels.scm -- system reconfigure -L modules system.scm
+;;;
+;;; modules/ has only a link to my/: Guix loads every .scm file below the -L
+;;; folder when it looks for packages, which must not run the tools and
+;;; configuration files here.
 ;;;
 ;;; Two files next to this one belong to one machine and are not in git;
 ;;; install.sh writes them:
