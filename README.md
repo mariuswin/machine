@@ -170,17 +170,25 @@ sh install.sh --disk /dev/nvme0n1 --user anna --full-name 'Anna Example' \
 
 ## Changing the machine
 
-Everything is in `~/schemium`, a git checkout of yours. Edit, then build
-and switch (its `bin` is on `PATH`):
+Everything is in `~/schemium`, a git checkout of this repository. Your own
+changes go into its `private` folder (see [Your own things](#your-own-things-the-private-overlay)),
+the rest is only pulled. Its `bin` is on `PATH`:
 
 ```sh
-schemium reconfigure  # system and home in one go; asks for sudo to switch
-schemium update       # newer Guix, parti and nonguix in channels.scm
+schemium upgrade      # the newest Schemium: fetch, show what's new, build, switch
+schemium reconfigure  # build and switch after a change of yours; asks for sudo to switch
 schemium rollback     # back to the previous generation
 ```
 
-Hubert's status line says "Guix 45 days old" once the pinned Guix is older
-than a month: time for `schemium update` and `schemium reconfigure`.
+`schemium upgrade` switches only if the new version built. If it didn't, the
+machine runs on as before and the checkout goes back to the old version. It
+brings the Guix revision this repository was tested with. Hubert's status
+line says "Guix 45 days old" once that is older than a month: time to
+upgrade.
+
+`schemium update` moves Guix, parti and nonguix in `channels.scm` to their
+newest commits. That is for maintaining this repository, or a fork of it; on
+your own machine it gets in the way of the next upgrade.
 
 A machine installed before the checkout moved has it in `/etc/machine`,
 owned by root. Move it once, then add `(checkout . "/home/anna/schemium")`
@@ -245,10 +253,12 @@ and lasts until that part ends; put it in the part's `init.scm` to keep it.
 
 ## Your own things: the private overlay
 
-This repository is public and complete without anything of yours. What
-concerns only you (your name and e-mail are already in `host.scm`) goes in
-`~/schemium/private/`, a git repository of your own that this one ignores.
-Every file in it is optional:
+There are two repositories. This one is public: you pull it and don't edit
+it, so an upgrade never runs into your changes. What concerns only you goes
+in `~/schemium/private/`, a git repository of your own that this one
+ignores. It is loaded last, so what it says wins. (Your name, your e-mail
+and your disks are in `host.scm` and `disk.scm`, which stay on the machine.)
+Every file in `private/` is optional:
 
 | File | Does |
 |---|---|
@@ -266,8 +276,24 @@ For example, a `private/home.scm` with two more programs:
                       (specifications->packages '("keepassxc" "mpv"))))
 ```
 
-Keep it with `git init` there and a private remote; on a new machine,
-`git clone` it into `~/schemium/private` and run `schemium reconfigure`.
+And a `private/config/hubert/private.scm` for a wider text column:
+
+```scheme
+(set-option! 'measure 90)
+```
+
+- Prefer a few lines in a `private.scm` to a copy of a whole public file: the
+  copy replaces the original and no longer gets its improvements.
+- Keep it with `git init` there and a private remote. On a new machine,
+  install Schemium, `git clone` your repository into `~/schemium/private`
+  and run `schemium reconfigure`.
+- No passwords or keys in it: Guix copies the files into `/gnu/store`, which
+  every user of the machine can read.
+- Something that would be useful to everyone belongs in this repository: send
+  a pull request.
+
+The assistant knows all this too ([config/hubert/assistant.md](config/hubert/assistant.md)
+goes with every chat): ask it for a change, and it proposes it in `private/`.
 
 ## Project environments
 

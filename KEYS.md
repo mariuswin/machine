@@ -259,9 +259,9 @@ Ctrl+Shift+L then End to append to each.
 | Super+Shift+arrows | Grow the container that way: the line it shares with its neighbours moves a twentieth of the screen |
 | Super+Tab, Super+Shift+Tab | Next, previous window in the container |
 | Super+Ctrl+Tab, Super+Ctrl+Shift+Tab | Swap with the next, previous |
-| Super+Alt+arrows | Move the window to the container there |
-| Super+Ctrl+arrows | The workspace there |
-| Super+Ctrl+Alt+arrows | Move the window to the workspace there |
+| Super+Alt+arrows | Move the window to the container there; a container left empty goes |
+| Super+Ctrl+Left/Right | The workspace there; right of the last one, a new one |
+| Super+Ctrl+Alt+Left/Right | Move the window to the workspace there, and go along |
 | Super+S, Super+V | Split top/bottom, left/right (the new half opens Hubert) |
 | Super+D, Super+Shift+D | Remove the container; remove the others |
 | Super+/ | Gliver's keys |

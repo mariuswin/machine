@@ -378,7 +378,7 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
       (license license:mpl2.0))))
 
 (define schemer
-  (let ((commit "189116c6e32ea981148595a1f0b0ff3d8defa7d3")
+  (let ((commit "7069b4ec89f68c90d74d6944296e68704fad1320")
         (revision "0"))
     (package
       (name "schemer")
@@ -391,7 +391,7 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1f5nkv543r5jhx8jra2wba2yrslnd03lc7cn0vp7648swf65sf6h"))))
+          (base32 "1ywa0jb1drk39mh4pm7k9rqmlzv5mc85wha3kgx6hnwx0h2j0nyi"))))
       (build-system copy-build-system)
       (arguments
        (list

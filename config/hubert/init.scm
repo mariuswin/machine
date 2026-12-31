@@ -154,7 +154,7 @@ written, in the palette of (my settings)."
 
 ;; "Guix 45 days old" once the Guix pin in channels.scm (the copy Guix Home
 ;; installed, so the running machine's) is older than 30 days: time for
-;; `schemium update`. The date is the line `schemium update` keeps there.
+;; `schemium upgrade`. The date is the line `schemium update` keeps there.
 (define (guix-pin-date)
   (let ((file (config-file "schemium/channels.scm")))
     (and (file-exists? file)
@@ -195,6 +195,11 @@ written, in the palette of (my settings)."
 (define agent? (file-exists? agent-file))
 (when agent?
   (load agent-file)
+  ;; What it should know about this machine: public and private files, and
+  ;; how to upgrade. An older Schemer has no such option.
+  (catch #t
+    (lambda () (set-option! 'agent-instructions "~/.config/hubert/assistant.md"))
+    (lambda _ #f))
   (bind! global-map "Alt+KeyA" 'agent-ask))
 
 (set-status-line! 'text

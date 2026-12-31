@@ -142,6 +142,8 @@ mv ~/nixos-home/.mozilla ~/          # for example
 
 * 7. Changing the machine
 
-Edit the files in =~/schemium= (a private overlay goes in
-=~/schemium/private=), then =schemium reconfigure=. =schemium rollback= goes
-back one generation; older ones are in the boot menu.
+Your own settings and programs go in =~/schemium/private=, a git repository
+of your own (README, "Your own things"); then =schemium reconfigure=. The rest
+of =~/schemium= is only pulled: =schemium upgrade= gets the newest version,
+builds it and switches if it built. =schemium rollback= goes back one
+generation; older ones are in the boot menu.

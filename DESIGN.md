@@ -101,7 +101,10 @@ The repository is an ordinary git checkout owned by the user, `~/schemium`
 fetches the Guix pinned in `channels.scm` as the user (`guix pull -p
 ~/.cache/schemium/guix`) and uses `sudo` only to switch, with that Guix's
 `guix system reconfigure`. Root fetches nothing and owns nothing in the
-checkout. Run as root (a rescue shell), `schemium reconfigure` falls back to
+checkout. `schemium upgrade` is `git pull --ff-only`, the new commits'
+subjects, a build, and a reconfigure only if it built; otherwise the
+checkout goes back to the commit before (`git reset --keep`), so the user
+can still reconfigure. Run as root (a rescue shell), `schemium reconfigure` falls back to
 `guix time-machine`. The repository doubles as a Guix channel
 (`.guix-channel`), so another configuration can use `(my packages)`.
 
@@ -464,7 +467,7 @@ Hubert follows the flavour of `(my settings)` (`config/hubert/init.scm`),
 with one change to its own paper flavour: a status line instead of the running head, because
 Gliver shows no bar. Its segments, from the right: the clock, the battery,
 the volume, and, once the Guix pin is older than 30 days, a reminder such
-as "Guix 45 days old" (time for `schemium update`). A `tick` hook moves the
+as "Guix 45 days old" (time for `schemium upgrade`). A `tick` hook moves the
 clock every ten seconds without input.
 
 - A segment must not wait, so the volume comes from `wpctl get-volume`
@@ -477,7 +480,9 @@ clock every ten seconds without input.
 
 The assistant, Schemer, is the package `schemer`: `config/hubert/init.scm`
 loads its `agent.scm` from the home profile and binds Alt+A to its page,
-and Hubert starts `schemer --serve` the first time you ask. Its model,
+and Hubert starts `schemer --serve` the first time you ask. Every chat gets
+`config/hubert/assistant.md` (also `AGENTS.md`, for other agents), which says
+what is public and private, and how the machine is upgraded. Its model,
 monthly limit and private folders are options a private overlay sets.
 
 On a computer that is not Schemium, Hubert can be configured from a

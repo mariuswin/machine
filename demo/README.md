@@ -20,6 +20,7 @@ second. Then commit in each repository, and deploy the website (its README).
 | `gaps` | `example-gaps.png`, from the example in README.md | README here |
 | `drawing` | `page-drawing.png` | Hubert's README |
 | `page` | `page.png` | page's README |
+| `what`, `keys`, `windows`, `jump` (only when named) | `series-NAME.mp4` | the video series, 1 to 4 |
 
 It needs Nix, the network (page shows schemium.dev), Hubert installed by its
 `scripts/install.sh`, and `page` and `schemer` next to this checkout. Files
@@ -31,6 +32,13 @@ not yet in git are taken along, but a new file in `demo/` or a change to
 - `notes/`: the documents shown. `answers.json`: what the assistant says and
   does. The model is a script (`model.py`), its tool calls and the proposal
   are real.
+- `series/`: the video series, a text and a line of keys per film. `say:`
+  steps are the captions; `captions.py` puts them and the pressed keys into
+  a strip below the picture. `speak:` steps are the voice, one sentence each:
+  the next one waits until it has ended. After changing one, make the new
+  sound first (ElevenLabs; kept in `~/.cache/schemium-demo/voice`, so only
+  changed sentences cost credits):
+  `app-secret run ELEVENLABS_API_KEY -- python3 demo/voice.py demo/series/*.sh`
 - `keyboard.py`: types with real key codes. `cuts.py`: shortens the waits.
 
 Each scene runs in a compositor without a screen and in a sandbox with an

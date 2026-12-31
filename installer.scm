@@ -20,7 +20,7 @@
              (nongnu system linux-initrd)
              (srfi srfi-1))
 (use-service-modules base dbus networking)
-(use-package-modules admin disk linux gnome guile version-control)
+(use-package-modules admin disk linux gnome version-control)
 
 (define here (or (and=> (current-filename) dirname) (getcwd)))
 (define (in-here name) (string-append here "/" name))
@@ -66,6 +66,20 @@
 
 (define base (make-installation-os))
 
+;; The image's files are compressed in a way GRUB cannot read, except those
+;; named like (gnu build image) expects of an initrd: *.gz. nonguix's, with
+;; the CPU microcode in front, is an initrd.img.
+(define (readable-initrd . arguments)
+  (let ((initrd (apply microcode-initrd arguments)))
+    (file-append
+     (computed-file "installer-initrd"
+       #~(begin
+           (mkdir #$output)
+           (copy-file #$initrd (string-append #$output "/initrd.cpio.gz"))
+           ;; Keeps what the initrd refers to on the image.
+           (symlink #$initrd (string-append #$output "/source"))))
+     "/initrd.cpio.gz")))
+
 (define (root-console tty)
   (service mingetty-service-type
            (mingetty-configuration (tty tty) (auto-login "root") (login-pause? #t))))
@@ -75,7 +89,7 @@
   (host-name "schemium-installer")
   (label "Schemium installer")
   (kernel linux)
-  (initrd microcode-initrd)
+  (initrd readable-initrd)
   (firmware (list linux-firmware))
   (issue "
 \x1b[1;37mSchemium installer.\x1b[0m  Press Enter for a shell, then:
@@ -86,7 +100,7 @@
 It shows the disk and asks again before it erases anything.
 
 ")
-  (packages (append (list commands guile-3.0 git-minimal lvm2 network-manager)
+  (packages (append (list commands git-minimal lvm2 network-manager)
                     (operating-system-packages base)))
   (services
    (append

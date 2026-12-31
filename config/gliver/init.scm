@@ -132,6 +132,76 @@
   "s-S-Up"    (lambda () (container-grow 'up))
   "s-S-Down"  (lambda () (container-grow 'down)))
 
+;; The focused window is the one you see of its stack. Gliver's own
+;; window-place-top! does nothing for a container without a border (it puts
+;; the window below the border's node), and the paper flavour has none.
+(use-modules ((gliver river window-manager) #:select (with-render-sequence))
+             ((gliver river wm-node-manager) #:select (wm-node-place-top!)))
+(define (window-raise window)
+  (let ((container (window-container window))
+        (node ((@@ (gliver core window) window-node-get!) window)))
+    (if (and container (container-wl-node-proxy container))
+        (window-place-top! window)
+        (when node
+          (with-render-sequence (wm-node-place-top! node))))))
+(gliver-hook-add! *window-focused-hook* 'window-raise)
+
+;; Workspaces: Gliver starts with one, and its s-C-arrows only go to those
+;; that exist. Here, right of the last one is a new one (with a Hubert
+;; window: the screen is never empty).
+(set! *workspace-grid-wrap?* #f)
+(define (workspace-beside direction)
+  "The workspace in DIRECTION; to the right of the last one, a new one."
+  (if (eq? direction 'left)
+      (workspace-left)
+      (or (workspace-right)
+          (let* ((output (output-current))
+                 (new (make-workspace
+                       #:name (number->string (1+ (length (output-workspaces output))))
+                       #:output output)))
+            (workspace-add! new #:focus #f)
+            new))))
+
+(define (workspace-go direction)
+  (let ((workspace (workspace-beside direction)))
+    (when workspace
+      (workspace-focus! workspace)
+      (when (null? (workspace-windows workspace)) (hubert-window)))))
+
+;; A window that moves comes to the front of the stack it joins (Gliver does
+;; that only when the focus changes, and it had it before). If it leaves its
+;; container empty, the container goes, as when its last window closes.
+(define (moving-away move)
+  (let ((from (container-current)) (window (window-current)))
+    (move)
+    (when window (window-raise window))
+    (when (and from (null? (container-windows from))
+               (> (length (workspace-containers (container-workspace from))) 1))
+      (container-remove! from))))
+
+(define (window-carry direction)
+  "Move the window to the workspace in DIRECTION and go along."
+  (when (window-current)
+    (moving-away
+     (lambda ()
+       (let ((window (window-current)) (workspace (workspace-beside direction)))
+         (when workspace
+           (workspace-focus! workspace)
+           (window-move-to-workspace! window workspace)))))))
+
+(define (window-move command)
+  (lambda () (moving-away (lambda () (command-run-by-name command)))))
+
+(define-keys *top-map*
+  "s-C-Left"    (lambda () (workspace-go 'left))
+  "s-C-Right"   (lambda () (workspace-go 'right))
+  "s-C-M-Left"  (lambda () (window-carry 'left))
+  "s-C-M-Right" (lambda () (window-carry 'right))
+  "s-M-Left"    (window-move 'window-container-move-left)
+  "s-M-Right"   (window-move 'window-container-move-right)
+  "s-M-Up"      (window-move 'window-container-move-up)
+  "s-M-Down"    (window-move 'window-container-move-down))
+
 ;; Sound through PipeWire (wpctl), instead of Gliver's pactl defaults;
 ;; Hubert's status line shows the volume. Brightness stays Gliver's
 ;; default (brightnessctl; system.scm lets the user write the backlight).

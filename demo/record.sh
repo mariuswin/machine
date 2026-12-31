@@ -163,6 +163,43 @@ develop() { # NAME SPEED [FRAMES]: the film as MP4 and GIF
   echo "$1.mp4, $1.gif"
 }
 
+# A film of the series: the picture, below it a strip with what is said and
+# the keys (captions.py). Its steps end with mark:end.
+strip=140
+teach() { # STEP...
+  # wait:$work/asks waits for page's prompt for an address.
+  ( until page_asks; do sleep .2; done; touch "$work/asks" ) & pids+=($!)
+  record
+  EVENTS="$work/events" keys "$@" sleep:.1 > /dev/null
+  end_record
+}
+develop_series() { # NAME
+  local w h
+  IFS=, read -r w h < <(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$work/film.mkv")
+  python3 "$here/captions.py" "$work/events" \
+    "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$work/film.mkv")" "$w" "$h" "$strip" "$work/film.voice" "$work/film.pictures" > "$work/film.ass"
+  local inputs=() filter="[0:v]fps=30[p0]" n=0 pictures=0 mix="" ms file from to
+  # Pictures laid over it (a cut to something else).
+  while read -r from to file; do
+    n=$((n + 1)); inputs+=(-i "$file")
+    filter+=";[p$pictures][$n:v]overlay=0:0:enable='between(t,$from,$to)'[p$((pictures + 1))]"
+    pictures=$((pictures + 1))
+  done < "$work/film.pictures"
+  filter+=";[p$pictures]pad=1920:1080:0:0:color=0xEFE9DC,ass=$work/film.ass,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[film]"
+  # The voice, each sentence at its time, at the loudness of the web.
+  while read -r ms file; do
+    n=$((n + 1)); inputs+=(-i "$file"); mix+="[v$n]"
+    filter+=";[$n:a]aresample=48000,aformat=channel_layouts=mono,adelay=$ms[v$n]"
+  done < "$work/film.voice"
+  filter+=";${mix}amix=inputs=$((n - pictures)):normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad[voice]"
+  FONTCONFIG_FILE="$DEMO_FONTS" ffmpeg -v error -y -i "$work/film.mkv" "${inputs[@]}" -filter_complex "$filter" \
+    -map "[film]" -map "[voice]" -c:a aac -b:a 160k -shortest \
+    -c:v libx264 -preset slow -crf 17 -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+    -map_metadata -1 -movflags +faststart "$out/$1.mp4" </dev/null
+  ffmpeg -v error -y -i "$out/$1.mp4" -vf "fps=1/${SHEET:-3},scale=640:-1,tile=4x9" -frames:v 1 "$out/$1-sheet.png" </dev/null
+  echo "$1.mp4"
+}
+
 # ----- the scenes -----------------------------------------------------------
 
 # Open a paper in Hubert, split, start page, ask the assistant to check a
@@ -255,6 +292,69 @@ scene_page() {
   picture page; magick "$work/page.png" -strip "$out/page.png"; echo page.png
 }
 
+# ----- the series -----------------------------------------------------------
+
+# A whole desktop for a film of the series. The strip is below it.
+series_stage() { # NAME [FLAVOUR]
+  set_stage "$1"
+  local colours="#fffff8 #26241f #77756c"; [ "${2:-}" = nord ] && colours="#2e3440 #d8dee9 #8f9bb0"
+  cp "$here"/series/walk.md "$here"/series/harbour.md "$home/notes/"
+  # shellcheck disable=SC2086 # three colours
+  python3 "$here/series/charts.py" "$home/notes/fig" $colours
+  magick "$schemium/art/cottage.png" -trim -resize 1400x "$home/notes/fig/barn.png"
+  mkdir -p "$home"/{pictures,projects,music}
+  [ -z "${2:-}" ] || local settings="((flavour . $2))"
+  screen 1920 940 "${SCALE:-1.25}"
+  session
+}
+# The films on it: their steps are in series/NAME.sh.
+scene_what() {
+  # The same desktop in nord, to cut to.
+  ( series_stage what-nord nord
+    keys type:no enter sleep:.8 type:wa enter sleep:2 super+v sleep:2 super+b sleep:6 type:schemium.dev enter sleep:7
+    mkdir -p "$caches"; picture nord; cp "$work/nord.png" "$caches/nord.png" )
+  settings="((flavour . paper)
+ (font-size . 12))"
+  # No question about the tools of ~/schemium when its settings open.
+  hubert_config="(set-option! 'project-environments '())"
+  film what
+}
+scene_keys() { film keys; }
+scene_windows() { film windows; }
+film() { # NAME
+  series_stage "$1"
+  start "page about:blank" 6; keys super+q sleep:1   # so that it starts fast in the film
+  # shellcheck source=/dev/null
+  . "$here/series/$1.sh"
+  develop_series "series-$1"
+}
+# To try steps: nix run .#demo -- try, with $TRY a file of lines of steps (or Scheme for Gliver);
+# a picture after each line, demo/out/NAME-N.png (NAME: the name of $TRY).
+scene_try() {
+  series_stage try "${TRY_FLAVOUR:-}"
+  local line n=0
+  while read -r line; do
+    n=$((n + 1))
+    case $line in "("*) gliver "$line" ;; *) eval "keys $line" > /dev/null ;; esac
+    sleep .4
+    picture "$n"; cp "$work/$n.png" "$out/$(basename "$TRY")-$n.png"
+  done < "$TRY"
+}
+
+# Moving without walking: F2, seek, Ctrl+F, back.
+scene_jump() {
+  set_stage jump
+  mkdir "$home/.config/hubert"; echo "(set-option! 'flavour 'paper)" > "$home/.config/hubert/init.scm"
+  cp "$here/series/harbour.md" "$home/notes/"
+  screen 1920 940 1.3
+  inside hubert --size 1477x723 notes/harbour.md > "$work/hubert.log" 2>&1 & pids+=($!)
+  wait_for 20 "Hubert" compgen -G "$run/hubert-*.sock"
+  sleep 4
+  # shellcheck source=/dev/null
+  . "$here/series/jump.sh"
+  develop_series series-jump
+}
+
 # ----- all of it ------------------------------------------------------------
 
 install_out() {
@@ -276,7 +376,7 @@ scenes=()
 for s in "$@"; do
   case $s in
     flavours) scenes+=("flavour paper" "flavour nord" "flavour catppuccin" "flavour gruvbox") ;;
-    desktop|hubert|gaps|drawing|page) scenes+=("$s") ;;
+    desktop|hubert|gaps|drawing|page|jump|what|keys|windows|try) scenes+=("$s") ;;
     paper|nord|catppuccin|gruvbox) scenes+=("flavour $s") ;;
     *) echo "no scene $s" >&2; exit 2 ;;
   esac

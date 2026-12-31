@@ -2,11 +2,14 @@
 # Build and update this machine. Run as the user, from anywhere; uses the
 # checkout the script lives in (normally ~/schemium, on PATH as `schemium`).
 #
+#   schemium upgrade      get the newest Schemium from GitHub, show what is
+#                         new, build it, and switch to it if it built
 #   schemium reconfigure  build system.scm (and the user's home) and switch
 #                         to it; asks for sudo only to switch
 #   schemium build        only build it, to see that it builds
 #   schemium update       move channels.scm to the newest Guix, parti and
-#                         nonguix commits (then run reconfigure)
+#                         nonguix commits (then run reconfigure): for whoever
+#                         maintains the repository, upgrade brings tested ones
 #   schemium rollback     back to the previous system generation (sudo)
 #   schemium repl PART    talk to a running part in Scheme: hubert, gliver,
 #                         page or services (your Shepherd); with an
@@ -42,6 +45,38 @@ case ${1-} in
       sudo "$profile/bin/guix" system reconfigure -L "$dir/modules" "$dir/system.scm"
     fi ;;
   build) pinned_guix; "$profile/bin/guix" system build -L "$dir/modules" "$dir/system.scm" ;;
+  upgrade)
+    [ "$(id -u)" != 0 ] || { echo "run schemium upgrade as your user, not as root" >&2; exit 1; }
+    old=$(git rev-parse HEAD)
+    if ! git pull --ff-only; then
+      cat >&2 <<EOF
+
+The new version could not be fetched; nothing has changed. If git names files
+with local changes, or says that the branches have diverged, something in
+$dir was edited. Your own changes belong in
+$dir/private (README, "Your own things"): move them there,
+undo them here with \`git restore FILE\`, and run schemium upgrade again.
+EOF
+      exit 1
+    fi
+    new=$(git rev-parse HEAD)
+    if [ "$old" = "$new" ]; then
+      echo "Schemium is up to date; building, in case the machine is behind."
+    else
+      printf '\nNew:\n'
+      git --no-pager log --reverse --format='  %cs  %s' "$old..$new"
+      echo
+    fi
+    # The new version's own script from here on.
+    if ! "$dir/bin/schemium" build; then
+      if [ "$old" != "$new" ] && git reset --quiet --keep "$old"; then
+        echo "The checkout is back at the version before (the new one is $new)." >&2
+      fi
+      echo "It did not build, so the machine runs on unchanged. The first error above says why." >&2
+      exit 1
+    fi
+    "$dir/bin/schemium" reconfigure
+    echo "Done. Restart to use a new kernel; schemium rollback goes back." ;;
   rollback) sudo guix system roll-back ;;
   repl)
     shift

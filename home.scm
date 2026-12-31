@@ -99,6 +99,7 @@
   `(("gliver/init.scm" ,(schemium-file "config/gliver/init.scm"))
     ("hubert/init.scm" ,(schemium-file "config/hubert/init.scm"))
     ("hubert/programs.scm" ,(schemium-file "config/hubert/programs.scm"))
+    ("hubert/assistant.md" ,(schemium-file "config/hubert/assistant.md"))
     ("page/init.scm" ,(schemium-file "config/page/init.scm"))
     ("foot/foot.ini" ,foot.ini)
     ("git/config" ,git-config)
