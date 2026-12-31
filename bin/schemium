@@ -6,7 +6,11 @@
 #                         new, build it, and switch to it if it built
 #   schemium reconfigure  build system.scm (and the user's home) and switch
 #                         to it; asks for sudo only to switch
+#                         (--no-check: even if Hubert's files have an error)
 #   schemium build        only build it, to see that it builds
+#   schemium check        load Hubert's init.scm and your private.scm in a
+#                         Hubert without a window and say what is wrong;
+#                         reconfigure does it before it switches
 #   schemium update       move channels.scm to the newest Guix, parti and
 #                         nonguix commits (then run reconfigure): for whoever
 #                         maintains the repository, upgrade brings tested ones
@@ -36,12 +40,49 @@ pinned_guix() {
   guix pull --allow-downgrades -C "$dir/channels.scm" -p "$profile" >&2
 }
 
+# Whether Hubert's files in this checkout, your overlay's included, load in
+# the Hubert $1: as Guix Home will link them, in a folder of their own.
+check_hubert() {
+  if ! "$1" --help 2>&1 | grep -q -e --check-config; then
+    echo "Hubert's files are not checked: this Hubert cannot do it yet." >&2
+    return
+  fi
+  conf=$(mktemp -d)
+  mkdir "$conf/hubert"
+  for file in "$dir"/config/hubert/* "$dir"/private/config/hubert/*; do
+    # The overlay's file wins.
+    [ ! -f "$file" ] || ln -sf "$file" "$conf/hubert/"
+  done
+  good=0
+  XDG_CONFIG_HOME=$conf GUILE_LOAD_PATH=$dir${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH} \
+    "$1" --check-config >&2 || good=1
+  rm -rf "$conf"
+  return $good
+}
+
 case ${1-} in
+  check)
+    command -v hubert >/dev/null || { echo "no hubert on PATH" >&2; exit 1; }
+    check_hubert hubert ;;
   reconfigure)
     if [ "$(id -u)" = 0 ]; then
       guix time-machine -C "$dir/channels.scm" -- system reconfigure -L "$dir/modules" "$dir/system.scm"
     else
       pinned_guix
+      if [ "${2-}" != --no-check ]; then
+        # With the Hubert that comes with this version, not the running one.
+        hubert=$("$profile/bin/guix" build -L "$dir/modules" -e '(@ (my packages) hubert)')
+        if ! check_hubert "$hubert/bin/hubert"; then
+          cat >&2 <<EOF
+
+Hubert's files have an error (above), so the machine has not been switched.
+Mend it, in $dir/private if it is yours, and try again;
+schemium reconfigure --no-check switches anyway, and hubert --safe then
+starts Hubert without these files.
+EOF
+          exit 1
+        fi
+      fi
       sudo "$profile/bin/guix" system reconfigure -L "$dir/modules" "$dir/system.scm"
     fi ;;
   build) pinned_guix; "$profile/bin/guix" system build -L "$dir/modules" "$dir/system.scm" ;;

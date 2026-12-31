@@ -9,6 +9,7 @@ the rest is only pulled. Its `bin` is on `PATH`:
 ```sh
 schemium upgrade      # the newest Schemium: fetch, show what's new, build, switch
 schemium reconfigure  # build and switch after a change of yours; asks for sudo to switch
+schemium check        # does Hubert's configuration load? (reconfigure asks this too)
 schemium rollback     # back to the previous generation
 ```
 
@@ -17,6 +18,13 @@ machine runs on as before and the checkout goes back to the old version. It
 brings the Guix revision this repository was tested with. Hubert's status
 line says "Guix 45 days old" once that is older than a month: time to
 upgrade.
+
+Before it switches, `schemium reconfigure` (and so `upgrade`) loads Hubert's
+`init.scm` and your `private.scm` in a Hubert without a window, and stops
+if they have an error. `schemium check` does only that, with the Hubert you
+have. If Hubert is unusable anyway, start `hubert --safe` from a terminal: it
+skips both files. A rollback does not mend a mistake in `private/`: the next
+reconfigure brings it back.
 
 `schemium update` moves Guix, parti and nonguix in `channels.scm` to their
 newest commits. That is for maintaining this repository, or a fork of it; on
@@ -52,9 +60,10 @@ then on the command is `schemium`.
 | `host.scm`, `disk.scm` | This machine only, written by `install.sh`, not in git |
 | `install.sh` | The installer |
 | `installer.scm`, `tools/iso.sh` | The installation image (`nix run .#iso`) |
-| `bin/schemium` | reconfigure, build, update, rollback, repl |
+| `bin/schemium` | reconfigure, build, check, update, rollback, repl |
 | `bin/dev` | A command in the project's Guix environment ([more](projects.md)) |
 | `private/` | Your private overlay, not in git (see below) |
+| `tests/check.sh` | Tests of `schemium check` |
 | `tests/vm/` | The install test in QEMU |
 
 The repository is also a Guix channel (`.guix-channel`), so another

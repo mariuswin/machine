@@ -40,6 +40,9 @@ No passwords or keys in any of these files: Guix copies them into
   switch only if it built. This is how the user upgrades.
 - `schemium reconfigure`: build and switch, after a change in `private/`.
 - `schemium build`: only build, to test a change.
+- `schemium check`: load Hubert's `init.scm` and the user's `private.scm` in a
+  separate Hubert and say what is wrong. Suggest it after every change of a
+  Hubert file. If Hubert does not start properly, `hubert --safe` skips both.
 - `schemium rollback`: back to the generation before. Older ones are in the
   boot menu.
 - `schemium repl hubert|gliver|page|services`: try something in a running part;
