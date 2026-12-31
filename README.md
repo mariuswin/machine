@@ -43,6 +43,57 @@ the shared settings, portals and a screen locker, sound (PipeWire),
 notifications, screenshots, an SSH agent, and Hubert. Not yet:
 kinds and q, the password, mail and music kinds.
 
+## Flavours
+
+One setting changes the look of everything: the editor, the browser, the
+terminal and the windows.
+
+![The paper flavour: a Markdown page in a serif face, a pen drawing of a village at its top, beside a web page](docs/media/flavour-paper.png)
+
+**paper** is the official standard flavour: ink on warm paper, a serif face,
+a centred column, and at the top of the page a pen drawing that the text
+lies over and that scrolls away as you read. That it is the standard
+doesn't matter much, because you can configure literally everything. Three
+more come along that look like a code editor, with one monospaced face and
+the full width:
+
+| **nord** | **catppuccin** (Mocha) | **gruvbox** |
+|---|---|---|
+| ![The Nord flavour: cool greys and blues](docs/media/flavour-nord.png) | ![The Catppuccin flavour: dark violet with pastel colours](docs/media/flavour-catppuccin.png) | ![The Gruvbox flavour: warm browns with yellow](docs/media/flavour-gruvbox.png) |
+
+Choose one in `private/settings.scm` and run `schemium reconfigure`:
+
+```scheme
+((flavour . nord))
+```
+
+Or make your own there. A flavour is a dozen colours and a few settings, and
+whatever you leave out has a default. This one likes gaps around its
+windows and a picture behind them:
+
+```scheme
+((flavour . mine)
+ (flavours
+  . ((mine
+      (style . coder)                    ; or paper
+      (dark? . #t)
+      (font-code . "Cascadia Code")
+      (wallpaper . "arkona-catppuccin")  ; a PNG in art/
+      (wallpaper-margin . 20)
+      (palette (bg . "#1e1e2e") (bg-alt . "#181825") (border . "#45475a")
+               (fg . "#cdd6f4") (dim . "#7f849c") (accent . "#cba6f7")
+               (red . "#f38ba8") (orange . "#fab387") (yellow . "#f9e2af")
+               (green . "#a6e3a1") (blue . "#89b4fa") (magenta . "#cba6f7")
+               (cyan . "#94e2d5"))))))
+```
+
+![An example of your own flavour: dark violet windows with gaps, a drawing of a coast behind them](docs/media/example-gaps.png)
+
+Settings are only the start: keys, commands, window layouts and the status
+line are Scheme too, in `config/`. To try a flavour without changing a file,
+start the [nested session](#how-the-session-runs) with
+`SCHEMIUM_FLAVOUR=nord nix run .#nested`.
+
 ## Install
 
 Boot the [Guix System installation image](https://guix.gnu.org/download/)
@@ -129,7 +180,8 @@ then on the command is `schemium`.
 | `channels.scm` | The pinned Guix revision, parti, and nonguix (kernel, firmware) |
 | `system.scm` | Disks (from `disk.scm` through parti), users, greetd starting River and Gliver, the screen locker, services |
 | `home.scm` | The user's programs, fonts and configuration files (Guix Home) |
-| `my/settings.scm` | Fonts, theme, paper and ink colours, terminal, keyboard: imported by Gliver and page (and later Hubert) |
+| `my/settings.scm` | The flavours (colours, fonts, the drawing on the page), terminal, keyboard: imported by Gliver, Hubert and page |
+| `art/` | The drawings |
 | `my/packages.scm` | Programs Guix does not have yet: Gliver (until its Guix pull request lands), page, Hubert |
 | `my/rust.scm` | Rust 1.99 and 1.100, built from Guix's 1.98, for Hubert's GPUI |
 | `my/rust-crates.scm` | Hubert's crates, generated from its `Cargo.lock` by `tools/gen-crates.py` |
@@ -181,7 +233,7 @@ Every file in it is optional:
 |---|---|
 | `private/home.scm` | A list of Guix Home services, added to `home.scm`'s: more programs, files in your home, environment variables |
 | `private/system.scm` | A list of system services, added to `system.scm`'s |
-| `private/settings.scm` | Data overriding `(my settings)`, e.g. `((font-size . 12))` |
+| `private/settings.scm` | Data overriding `(my settings)`, e.g. `((flavour . nord) (font-size . 12))` |
 | `private/config/…` | Files linked into `~/.config` at the same paths; one with a public file's name replaces it |
 | `private/config/hubert/private.scm` | Loaded at the end of Hubert's `init.scm` (likewise `gliver/private.scm`, `page/private.scm`) |
 

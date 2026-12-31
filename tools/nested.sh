@@ -11,6 +11,8 @@
 #                 read from here, so s-S-r reloads your edits
 #   HUBERT_DIR    Hubert's checkout, used when no `hubert` is on PATH
 #                 (default: hubert next to this repository's checkout)
+#   SCHEMIUM_FLAVOUR  a flavour of (my settings) to try: paper, nord,
+#                 catppuccin, gruvbox
 #   PAGE_DIR      page's checkout (default: page next to it)
 #
 # The session shares the outer desktop's D-Bus (portals, notifications),
@@ -80,21 +82,10 @@ esac
 exec '$real_xdg_open' "\$@"
 EOF
 
-# foot with the machine's foot.ini (home.scm): the code font from
-# (my settings), light paper colours.
+# foot with the machine's foot.ini, from (my settings).
 real_foot=$(command -v foot)
-font=$(GUILE_LOAD_PATH="$schemium" guile -c \
-  '(use-modules (my settings)) (format #t "~a:size=~a" font-code font-size)' \
-  2>/dev/null || echo "monospace:size=11")
-cat > "$bin/foot.ini" <<EOF
-[main]
-font=$font
-initial-color-theme=light
-
-[colors-light]
-background=fbfaf5
-foreground=2b2a27
-EOF
+setting() { GUILE_LOAD_PATH="$schemium" guile -c "(use-modules (my settings)) (display $1)"; }
+setting '(foot-ini)' > "$bin/foot.ini"
 cat > "$bin/foot" <<EOF
 #!/bin/sh
 exec '$real_foot' -c '$bin/foot.ini' "\$@"
@@ -109,9 +100,10 @@ export GUILE_LOAD_PATH="$schemium${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
 export BROWSER=page
 export PASSAGE_DIR="$HOME/pass"
 export FONTCONFIG_FILE="$SCHEMIUM_FONTS_CONF"
-# GTK's light theme: the machine has no dark preference, but the outer
-# desktop may announce one through the shared portal.
-export GTK_THEME=Adwaita
+# GTK light or dark as the flavour is, whatever the outer desktop announces
+# through the shared portal.
+export GTK_THEME
+GTK_THEME=$(setting '(if dark? "Adwaita:dark" "Adwaita")')
 config="$schemium/config/gliver/init.scm"
 # Programs start in the home folder, as after a login.
 cd "$HOME"

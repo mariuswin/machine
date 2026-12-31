@@ -2,8 +2,8 @@
 ;;;
 ;;; page has no browser chrome. Ctrl+L opens the picker over bookmarks
 ;;; (~/marks) and history (~/history.scm); text that matches none is a URL
-;;; or a web search. Ctrl+Shift+P lists every command. Fonts and the paper
-;;; and ink colours come from (my settings).
+;;; or a web search. Ctrl+Shift+P lists every command. Fonts and
+;;; colours come from (my settings).
 ;;;
 ;;; This file runs in a module that sees (page config) and (page browser).
 ;;; An error here is shown in the first window and page starts anyway.
@@ -19,6 +19,17 @@
 
 ;; Web search for text that is not a URL (DuckDuckGo by default).
 ;; (set-option! 'search-url "https://duckduckgo.com/?q=%s")
+
+;; A dark flavour of (my settings): sites that have a dark look show it, and
+;; so do GTK's own parts. (WebKit asks GTK's settings, not GTK_THEME; they
+;; exist once GTK has started.)
+(let ((settings (false-if-exception (resolve-interface '(my settings)))))
+  (when (and settings (module-ref settings 'dark? #f))
+    (use-modules (g-golf))
+    (gi-import-by-name "Gtk" "init" #:version "4.0")
+    (gi-import-by-name "Gtk" "Settings" #:version "4.0")
+    (gtk-init)
+    (slot-set! (gtk-settings-get-default) 'gtk-application-prefer-dark-theme #t)))
 
 ;; A private overlay's additions (sites, a search engine of your own):
 ;; ~/.config/page/private.scm (private/config/page/private.scm in the

@@ -1,11 +1,11 @@
 ;;; Hubert: ~/.config/hubert/init.scm (linked there by Guix Home; on
 ;;; another machine, link it to this file by hand).
 ;;;
-;;; The paper flavour is the machine's look. Hubert is the whole screen,
-;;; so the machine's status (volume, battery, clock, and a reminder when
-;;; the Guix pin is old) sits in Hubert's status line instead of a bar of
-;;; Gliver's: the one departure from the flavour, which otherwise has a
-;;; running head and no status line.
+;;; The look is the flavour of (my settings): paper (Hubert's own paper
+;;; flavour) or a coder one (nord, catppuccin, gruvbox). Hubert is the whole
+;;; screen, so the machine's status (volume, battery, clock, and a reminder
+;;; when the Guix pin is old) sits in Hubert's status line instead of a bar
+;;; of Gliver's, in every flavour.
 ;;;
 ;;; A private overlay adds to this file with ~/.config/hubert/private.scm
 ;;; (private/config/hubert/private.scm in the checkout), loaded at the end.
@@ -14,13 +14,56 @@
              (ice-9 regex)
              (srfi srfi-1))
 
-(set-option! 'flavour 'paper)
-(set-option! 'status-style 'bar)
-
 (define (config-file name)
   (string-append (or (getenv "XDG_CONFIG_HOME")
                      (string-append (getenv "HOME") "/.config"))
                  "/" name))
+
+;; (my settings): on GUILE_LOAD_PATH on the machine and in the nested
+;; session; elsewhere in the checkout this file is linked from. Hubert must
+;; start without them.
+(define settings
+  (or (false-if-exception (resolve-interface '(my settings)))
+      (let ((here (false-if-exception (canonicalize-path (config-file "hubert/init.scm")))))
+        (and here
+             (let ((checkout (dirname (dirname (dirname here)))))
+               (and (file-exists? (string-append checkout "/my/settings.scm"))
+                    (begin
+                      (set! %load-path (append %load-path (list checkout)))
+                      (false-if-exception (resolve-interface '(my settings))))))))))
+(define (setting name default)
+  (if settings (module-ref settings name) default))
+
+(define-flavour (coder)
+  "Like a code editor: one monospaced face, full width, markup as it is
+written, in the palette of (my settings)."
+  (let ((face (list (setting 'font-code "Cascadia Code") "Cascadia Mono")))
+    (set-fonts! 'text face 'code face 'ui face 'size 17))
+  (set-option! 'light-theme 'light)
+  (set-option! 'dark-theme 'dark)
+  (set-option! 'measure #f)
+  (set-option! 'auto-fill '())
+  (set-option! 'render-markup '())
+  (set-option! 'picker-layout 'floating)
+  (set-option! 'picker-preview 'window))
+
+(set-option! 'flavour (if (setting 'coder? #f) 'coder 'paper))
+(set-option! 'status-style 'bar)
+;; The pen drawing at the top of prose and folders. (A Hubert older than
+;; the option starts without it.)
+(let ((name (setting 'page-drawing #f)))
+  (when name
+    (false-if-exception
+     (begin
+       (set-option! 'page-drawing-in '("md" "markdown" "org" "txt" "/"))
+       (set-option! 'page-drawing
+                    ((module-ref settings 'schemium-file)
+                     (string-append "art/" name ".png")))))))
+(when (pair? (setting 'palette '()))
+  (define-palette-theme schemium "The palette of (my settings)."
+    (if (setting 'dark? #f) 'dark 'light)
+    (setting 'palette '())))
+(set-option! 'theme (setting 'theme 'paper-light))
 
 (define-status-segment (clock)
   (strftime "%a %d %b  %H:%M" (localtime (current-time))))

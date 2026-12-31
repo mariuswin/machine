@@ -129,7 +129,7 @@ read with `read` by `system.scm` and by `(my settings)` through `host-ref`;
 
 ### Public and private
 
-The repository is public, paper look included, and works fully on its own.
+The repository is public, its flavours included, and works fully on its own.
 Everything that concerns only one person stays out of it, in two places
 that are not in its git:
 
@@ -173,23 +173,24 @@ Wi-Fi has none in linux-libre). `install.sh --libre` or `(libre . #t)` in
 ### Shared settings
 
 `my/settings.scm` is imported by every Guile program, so a font or colour
-is set once (each value can be overridden by the private overlay's
-`settings.scm`, through `private-ref`):
+is set once. A **flavour** is a whole look as data: a palette of a dozen
+colours (the keys Hubert's `define-palette-theme` takes), a style (`paper`: a
+serif face and a centred column; `coder`: one monospaced face, full width, a
+border on the focused window), fonts, and the pen drawing at the top of a page (Hubert's
+`page-drawing`; a file in `art/`).
+`paper` is the standard; `nord`, `catppuccin` and `gruvbox` come with it.
 
-```scheme
-(define-module (my settings)
-  #:export (font-text font-code font-ui font-size theme color-paper color-ink
-            keyboard-layouts terminal host-ref private-ref))
+Each value is looked up in the private overlay's `settings.scm`, then in
+the flavour, then a default (`flavour-ref`), so the overlay can choose a
+flavour, change one value of it, or add flavours. `SCHEMIUM_FLAVOUR` in the
+environment overrides the choice, to try one in the nested session.
 
-(define font-text (private-ref 'font-text "Libertinus Serif"))
-(define font-code (private-ref 'font-code "Cascadia Code"))
-(define font-ui (private-ref 'font-ui "Iosevka"))
-(define font-size (private-ref 'font-size 11))
-(define theme (private-ref 'theme 'paper-light))
-(define color-paper (private-ref 'color-paper "#fffff8"))
-(define color-ink (private-ref 'color-ink "#151515"))
-(define terminal (private-ref 'terminal "foot"))
-```
+| Program | What it takes from the flavour |
+|---|---|
+| Hubert | its `paper` flavour, or the `coder` one in `config/hubert/init.scm` with a theme made from the palette; the drawing on the page |
+| Gliver | tabs, borders, notifications, key hints |
+| page | the picker's colours and font; a dark flavour tells WebKit to prefer dark, so sites with a dark look show it |
+| foot | the whole `foot.ini` (`foot-ini`), for Guix Home and the nested session |
 
 Guix Home puts a copy of it, of `host.scm`, of the overlay's
 `settings.scm` and of `channels.scm` in `~/.config/schemium` and adds that
@@ -255,7 +256,7 @@ The user's Shepherd (Guix Home) runs the session's services:
   `ssh-add` adds a key for the session.
 
 Notifications are Gliver's own popups (its gleui notification daemon owns
-`org.freedesktop.Notifications`), drawn in the paper look like Gliver's
+`org.freedesktop.Notifications`), drawn in the flavour's colours like Gliver's
 other messages: ink on paper, a hairline frame, `font-text`
 (`config/gliver/init.scm`). `notify-send` sends one from a script.
 
@@ -355,8 +356,8 @@ configuration. Hubert uses this instead of tabs and splits of its own.
 - The rest of `home.scm` for the session: `xdg-open` sends web links and
   HTML files to page, `BROWSER=page`, foot with the machine's `foot.ini`,
   passage with `PASSAGE_DIR=~/pass`, and the machine's fonts on top of the
-  desktop's. GTK uses its light theme, since the outer desktop may prefer
-  dark. Programs start in the home folder.
+  desktop's. GTK is light or dark as the flavour is, whatever the outer
+  desktop prefers. Programs start in the home folder.
 - The session shares the outer desktop's D-Bus. Gliver's start would export
   its WAYLAND_DISPLAY to D-Bus and systemd and restart the portals; a
   failing stand-in for `dbus-update-activation-environment` stops that, so
@@ -387,11 +388,13 @@ if Gliver has no title search).
 New windows open in the focused stack. Hubert and page only open windows.
 They never ask for a position, so no messages between programs are needed.
 
-The paper look covers the whole screen (`config/gliver/init.scm`): no bar,
-no borders, no gaps at the screen edges. Side-by-side windows are parted by
-a one-pixel black line (the black background in a one-pixel gap). Tabs show
-only where windows are stacked, in paper and ink. The clock and the battery
-sit in Hubert's status line.
+Windows cover the whole screen in every flavour (`config/gliver/init.scm`):
+no bar, no gaps, a black hairline between windows side by side (the black
+background in a one-pixel gap). The coder flavours have a thin border on the
+focused window. A `wallpaper` in `(my settings)` adds a margin around the
+windows for a picture to show in; no flavour uses it. Tabs show only where windows are
+stacked, in paper and ink. The clock and the battery sit in Hubert's status
+line.
 
 The screen is never empty. At login Gliver opens one Hubert window on the
 home folder; a new split opens Hubert in its half; a container whose last
@@ -439,8 +442,8 @@ machine, can use Guix's own modules, and can run Gash once that is ready.
 - The public API keeps its names: define-command, bind!, pick, set-option!
   and the rest.
 
-On this machine Hubert uses its paper flavour (`config/hubert/init.scm`)
-with one change: a status line instead of the running head, because
+Hubert follows the flavour of `(my settings)` (`config/hubert/init.scm`),
+with one change to its own paper flavour: a status line instead of the running head, because
 Gliver shows no bar. Its segments, from the right: the clock, the battery,
 the volume, and, once the Guix pin is older than 30 days, a reminder such
 as "Guix 45 days old" (time for `schemium update`). A `tick` hook moves the

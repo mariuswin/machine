@@ -7,11 +7,11 @@
 ;;; and no Super+Space prefix, as KEYS.md says; s-slash (Super+/) lists
 ;;; them.
 ;;;
-;;; The paper look covers the whole screen: no bar, no borders, no gaps at
-;;; the edges. Side-by-side windows are parted by a one-pixel black line
-;;; (the background showing through the gap between them). The clock and
-;;; the battery are in Hubert's status line. At startup Gliver opens one
-;;; Hubert window on the home folder.
+;;; Windows cover the whole screen in every flavour: no bar, no gaps, a
+;;; hairline between windows side by side (the black background showing
+;;; through); the coder flavours have a thin border on the focused one. The
+;;; clock and the battery are in Hubert's status line. At startup Gliver
+;;; opens one Hubert window on the home folder.
 
 (use-modules (srfi srfi-1)
              (gliver core)
@@ -20,6 +20,7 @@
              (gliver contrib keybindings gliver)
              (gliver contrib ui container container-border)
              (gliver contrib ui container container-tab-indicator)
+             (gliver contrib ui wallpaper wallpaper-basic)
              (gliver contrib ui overlay which-key)
              (gliver contrib ui gleui))
 
@@ -171,37 +172,66 @@
 (gliver-hook-add! *container-split-hook* 'paper-split-filled)
 (gliver-hook-add! *window-destroyed-hook* 'paper-window-closed)
 
-;; Paper: a white screen, windows edge to edge, a black hairline between.
+;; The flavour's colours (my/settings.scm).
+(define palette (setting 'palette '()))
+(define (colour name default) (or (assq-ref palette name) default))
+(define paper (setting 'color-paper "#fffff8"))
+(define ink (setting 'color-ink "#151515"))
+(define coder? (setting 'coder? #f))
+
+;; Windows edge to edge, a black hairline between them.
 (set! *wallpaper* "#000000")
 (set! *container-outer-gap* 0)
 (set! *container-inner-gap* 1)
-(set! *container-border-width* 0)
+(set! *container-border-width* (setting 'border-width 0))
 (set! *window-border-width* 0)
+(set! *container-border-radius* 0)
+(set! *container-border-color-focused* (colour 'accent ink))
+(set! *container-border-color-unfocused* (colour 'border paper))
 
-;; Tabs only where windows are stacked, in paper colours (a tab is a window
-;; stacked with others in one container).
-(define paper (setting 'color-paper "#fffff8"))
-(define ink (setting 'color-ink "#151515"))
+;; For those who like it (no flavour does): a `wallpaper` in (my settings),
+;; a PNG in art/, and a margin around the windows for it to show in.
+(let* ((name (setting 'wallpaper #f))
+       (file (and name ((module-ref settings 'schemium-file)
+                        (string-append "art/" name ".png")))))
+  (when file
+    (let ((margin (setting 'wallpaper-margin 20)))
+      (set! *wallpaper* file)
+      (set! *container-outer-gap* margin)
+      (set! *container-inner-gap* (quotient margin 4))
+      (wallpaper-enable!))))
+
+;; Tabs only where windows are stacked, in the flavour's colours (a tab is a
+;; window stacked with others in one container).
 (set! *container-tab-indicator-show-single-window?* #f)
 (set! *container-tab-indicator-font* (setting 'font-text "Libertinus Serif"))
-(set! *container-tab-indicator-active-bg-color* ink)
+(set! *container-tab-indicator-active-bg-color* (if coder? (colour 'accent ink) ink))
 (set! *container-tab-indicator-active-text-color* paper)
-(set! *container-tab-indicator-inactive-bg-color* paper)
+(set! *container-tab-indicator-inactive-bg-color* (if coder? (colour 'bg-alt paper) paper))
 (set! *container-tab-indicator-inactive-text-color* ink)
-(set! *container-tab-indicator-unfocused-active-bg-color* "#77756c")
+(set! *container-tab-indicator-unfocused-active-bg-color* (colour 'dim "#77756c"))
 (set! *container-tab-indicator-unfocused-active-text-color* paper)
 (container-tab-indicator-enable!)
+(if (> *container-border-width* 0)
+    (container-border-enable!)
+    (container-border-disable!))
 
 ;; Notifications: Gliver is the notification daemon (gleui, started by
-;; gleui-install-all! below), and its popups and messages are paper too:
-;; ink on paper, a hairline frame, the text font.
+;; gleui-install-all! below), and its popups and messages look like the
+;; windows: the flavour's colours, a hairline frame, the text font.
 (set! *gleui-toast-font* (setting 'font-text "Libertinus Serif"))
 (set! *gleui-toast-font-size* (+ 1 (setting 'font-size 11)))
 (set! *gleui-toast-bg-color* paper)
 (set! *gleui-toast-fg-color* ink)
-(set! *gleui-toast-border-color* ink)
+(set! *gleui-toast-border-color* (if coder? (colour 'accent ink) ink))
 (set! *gleui-toast-border-width* 1)
 (set! *gleui-toast-border-radius* 0)
+
+;; The key hints' colours.
+(set! *theme-text* ink)
+(set! *theme-mauve* (colour 'accent ink))
+(set! *theme-yellow* (colour 'yellow ink))
+(set! *theme-overlay1* (colour 'dim ink))
 
 ;; Gliver's launcher and palette (now unbound: s-o is Hubert's programs),
 ;; key hints, and the notification daemon.

@@ -58,12 +58,7 @@
       (load (string-append here "/private/home.scm"))
       '()))
 
-(define foot.ini
-  (plain-file "foot.ini"
-              ;; foot 1.26 and later: [colors-light] with initial-color-theme.
-              (string-append "[main]\nfont=" font-code ":size=" (number->string font-size)
-                             "\ninitial-color-theme=light"
-                             "\n\n[colors-light]\nbackground=fbfaf5\nforeground=2b2a27\n")))
+(define foot.ini (plain-file "foot.ini" (foot-ini)))
 
 ;; Git: the name and e-mail from host.scm, Hubert as the editor. In
 ;; ~/.config/git/config, so `git config --global` still writes ~/.gitconfig.
@@ -110,6 +105,7 @@
     ;; (my settings), host.scm and the overlay's settings, for every Guile
     ;; program of the user; channels.scm for the age of the Guix pin.
     ("schemium/my/settings.scm" ,(schemium-file "my/settings.scm"))
+    ("schemium/art" ,(schemium-file "art"))
     ("schemium/channels.scm" ,(schemium-file "channels.scm"))
     ,@(if (exists? "host.scm")
           `(("schemium/host.scm" ,(schemium-file "host.scm")))
@@ -194,5 +190,7 @@
                       ;; Programs that do not ask xdg-open.
                       ("BROWSER" . "page")
                       ;; passage's store (~/pass), for page's fill-login.
-                      ("PASSAGE_DIR" . "$HOME/pass"))))
+                      ("PASSAGE_DIR" . "$HOME/pass")
+                      ;; A dark flavour: GTK, and the sites page shows.
+                      ,@(if dark? '(("GTK_THEME" . "Adwaita:dark")) '()))))
    private-services)))
