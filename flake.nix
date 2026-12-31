@@ -13,8 +13,10 @@
   description = "Schemium's Gliver session nested in another Wayland desktop";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  # For G-Golf and the libraries page runs with (its dev shell's); page
-  # itself runs from its checkout.
+  # For G-Golf and the libraries page runs with (its dev shell's), and page
+  # itself when there is no checkout of it. flake.lock should name the commit
+  # of my/packages.scm:
+  #   nix flake lock --override-input page github:mariuswin/page/COMMIT
   inputs.page.url = "github:mariuswin/page";
 
   outputs = { self, nixpkgs, page }:
@@ -95,6 +97,8 @@
             # Seen by the script as the repository when no checkout is given.
             SCHEMIUM_STORE = "${self}";
             SCHEMIUM_FONTS_CONF = "${fonts-conf}";
+            # page's files when there is no checkout of it.
+            PAGE_STORE = "${page}";
           };
         };
 

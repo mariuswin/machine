@@ -368,7 +368,9 @@ configuration. Hubert uses this instead of tabs and splits of its own.
 - Hubert is the one Hubert's installer put on PATH, else a build in the
   checkout next to this one (`../hubert`, `cargo build --release`); page
   runs from `../page` through a wrapper with its dev shell's libraries
-  (G-Golf from page's flake), so it starts without `nix develop`.
+  (G-Golf from page's flake), so it starts without `nix develop`; without
+  a checkout it is the page `flake.lock` names, the commit of
+  `my/packages.scm`.
   `HUBERT_DIR` and `PAGE_DIR` choose other checkouts.
 - `config/gliver/init.scm` and `(my settings)` are read from the checkout,
   so Super+Shift+R reloads edits. Hubert's and page's `init.scm` are the

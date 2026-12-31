@@ -13,7 +13,8 @@
 #                 (default: hubert next to this repository's checkout)
 #   SCHEMIUM_FLAVOUR  a flavour of (my settings) to try: paper, nord,
 #                 catppuccin, gruvbox
-#   PAGE_DIR      page's checkout (default: page next to it)
+#   PAGE_DIR      page's checkout (default: page next to it, else the
+#                 version flake.lock names)
 #
 # The session shares the outer desktop's D-Bus (portals, notifications),
 # but Gliver's start may not export its WAYLAND_DISPLAY there: see the
@@ -67,8 +68,10 @@ else
 fi
 
 # page comes with this flake (`page` runs the checkout in PAGE_DIR).
-[ -x "$page_dir/bin/page" ] ||
-  echo "schemium-nested: no page checkout in $page_dir; Super+B does nothing" >&2
+if [ ! -x "$page_dir/bin/page" ]; then
+  echo "schemium-nested: no page checkout in $page_dir; page as in flake.lock" >&2
+  page_dir="$PAGE_STORE"
+fi
 export PAGE_DIR="$page_dir"
 
 # xdg-open as on the machine (home.scm's mimeapps.list): web links and

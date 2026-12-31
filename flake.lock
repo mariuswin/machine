@@ -37,11 +37,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798542257,
-        "narHash": "sha256-YytNND+QyRaVd+SESdIvuF4pe3uLJpitddu5WgUUqrM=",
+        "lastModified": 1798714897,
+        "narHash": "sha256-FycHXLXtA2fgrfixwuLLowGeNCemrs2O4mfB/GLSQ08=",
         "owner": "mariuswin",
         "repo": "page",
-        "rev": "4b767e5e1763f46fd53f2957c6152c55cfded101",
+        "rev": "ae8c5657b7ecadf3779e7df7ce65ead5ad392f63",
         "type": "github"
       },
       "original": {
