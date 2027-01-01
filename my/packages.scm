@@ -385,8 +385,8 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
       (license license:mpl2.0))))
 
 (define schemer
-  (let ((commit "8b2cc8f3765071eead212c326dcafde974aade0e")
-        (revision "1"))
+  (let ((commit "93b0c34c1c101b47e8a8fc1ebe53547520618633")
+        (revision "3"))
     (package
       (name "schemer")
       (version (git-version "0.1" revision commit))
@@ -398,7 +398,7 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0n6irm3q7jiydb66yc2nh7m6qv6rp8w8pcbqg483kv9i61d33a39"))))
+          (base32 "0fcmz5c54n4fx6izs4m82qlvm1ij79rq29c567f39qi9wa05bblq"))))
       (build-system copy-build-system)
       (arguments
        (list
@@ -417,7 +417,8 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
                       (site "/share/guile/site/3.0")
                       (ccache "/lib/guile/3.0/site-ccache")
                       (libs (list #$(this-package-input "guile-json")
-                                  #$(this-package-input "guile-gnutls")))
+                                  #$(this-package-input "guile-gnutls")
+                                  #$(this-package-input "guile-gcrypt")))
                       (tools (list #$(this-package-input "pass-age")
                                    #$(this-package-input "age")
                                    #$(this-package-input "libsecret")
@@ -439,9 +440,10 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
                               #$(file-append (this-package-input "guile") "/bin/guile") #$output)))
                   (chmod bin #o755)))))))
       (inputs
-       (append (list bash-minimal guile-3.0)
+       ;; With Guile 3.0.9, schemer --serve can hang on a request or EOF.
+       (append (list bash-minimal (specification->package "guile@3.0.11"))
                (map specification->package
-                    '("guile-json" "guile-gnutls" "pass-age" "age" "libsecret"
+                    '("guile-json" "guile-gnutls" "guile-gcrypt" "pass-age" "age" "libsecret"
                       "git-minimal" "sqlite" "bubblewrap" "coreutils"))))
       (synopsis "One assistant inside Hubert, with a notebook per folder")
       (description
