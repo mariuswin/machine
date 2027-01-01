@@ -285,8 +285,8 @@ highlighting.")
     (license license:mpl2.0)))
 
 (define hubert
-  (let ((commit "979323075a397e9d807935b705e9eabcc753de8d")
-        (revision "6"))
+  (let ((commit "804b039a860e09222f6e4c2bc043efe7a4e62559")
+        (revision "7"))
     (package
       (name "hubert")
       (version (git-version "0.1.0" revision commit))
@@ -298,7 +298,7 @@ highlighting.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1anhkvgiv5kzfmrwyqk7lnjwl5v40ksz2x4dcvb44q5rw54i4kx8"))))
+          (base32 "107la24ngkimk1lcbr7zf84fn0kds5qfgm4v2bqqq1y204f4rxyd"))))
       (build-system cargo-build-system)
       (arguments
        (list
@@ -385,8 +385,8 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
       (license license:mpl2.0))))
 
 (define schemer
-  (let ((commit "93b0c34c1c101b47e8a8fc1ebe53547520618633")
-        (revision "3"))
+  (let ((commit "fca5bb02bda18824c023ae55c74ab8ca6b3af4bd")
+        (revision "4"))
     (package
       (name "schemer")
       (version (git-version "0.1" revision commit))
@@ -398,7 +398,7 @@ shell.  Its keys, commands and modes are Guile Scheme; drawing is GPUI.")
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "0fcmz5c54n4fx6izs4m82qlvm1ij79rq29c567f39qi9wa05bblq"))))
+          (base32 "0g1sgvn8zmi86nx028abksrb83j4bifz6kk2b7q6naf88cr4w468"))))
       (build-system copy-build-system)
       (arguments
        (list
