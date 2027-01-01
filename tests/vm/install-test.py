@@ -402,6 +402,12 @@ def boot(args, workdir, disk, firmware):
               "(page /tmp/page-test.html >/tmp/page-test.log 2>&1 &) && "
               "for i in $(seq 60); do grep -q 'VM test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
               "grep -q '(title . \"VM test\")' ~/history.scm", 150)
+        # A website, not only a file: WebKit's network process needs settings
+        # schemas and certificates that a local file does not.
+        check("page opens a website",
+              "(page https://example.com >/tmp/page-web.log 2>&1 &) && "
+              "for i in $(seq 30); do grep -q '(title . \"Example Domain\")' ~/history.scm && break; sleep 2; done; "
+              "grep -q '(title . \"Example Domain\")' ~/history.scm || { tail -20 /tmp/page-web.log; false; }", 90)
         check("page's init.scm is in place", "test -f ~/.config/page/init.scm")
         check("page is the default browser",
               "xdg-mime query default x-scheme-handler/https | grep -qx page.desktop && "
@@ -415,6 +421,9 @@ def boot(args, workdir, disk, firmware):
               "(xdg-open /tmp/xdg-test.html >/tmp/xdg-test.log 2>&1 &) && "
               "for i in $(seq 30); do grep -q 'xdg-open test' ~/history.scm 2>/dev/null && break; sleep 2; done; "
               "grep -q '(title . \"xdg-open test\")' ~/history.scm", 90)
+        check("the programs in Hubert's list are installed",
+              "for p in $(sed -n 's/^(define-program [^ ]* \"\\([^ \"]*\\).*/\\1/p' ~/.config/hubert/programs.scm); do "
+              "command -v $p || exit_bad=1; done; test -z \"$exit_bad\"")
         check("passage is installed for fill-login", "command -v passage && test \"$PASSAGE_DIR\" = ~/pass")
         check("Hubert opens at login",
               "for i in $(seq 60); do pgrep -u $USER -x .hubert-real && break; sleep 2; done", 150)

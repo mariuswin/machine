@@ -10,6 +10,7 @@
 
 (define-program 'page "page" "The web browser, page: a new window asking for a URL or a search.")
 (define-program 'icecat "icecat" "IceCat, the second web browser (Firefox).")
+(define-program 'keepassxc "keepassxc" "KeePassXC, the password manager: opens .kdbx databases.")
 (define-program 'foot "foot" "A terminal, for full-screen programs.")
 (define-program 'htop "htop" "Processes and their CPU and memory use (in a terminal)."
   #:terminal #t)
