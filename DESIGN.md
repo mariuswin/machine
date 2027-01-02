@@ -44,6 +44,24 @@ engines. sys and q are working names.
 7. No forks to begin with. Use Gliver as released, and patch only when
    something needed is impossible.
 
+## Application model: no hidden tabs
+
+Use one Gliver window per place you deliberately keep open, not per file
+visited. Follow a link or definition in the current window and use Back
+and Forward to retrace your steps. To keep two places open independently,
+use two windows. Gliver switches, stacks and arranges them.
+
+Programs may keep buffers for undo, drafts and cursor positions. Unsaved
+work must stay discoverable without learning a second tab system.
+
+A command can find a destination without owning the way back. For example,
+`next-proposal` should find the edit and open or focus its document window.
+Switching back to the chat through Gliver should leave the draft and
+reading position intact, without requiring `agent-show`.
+
+Before adding a new place, explain how to open it, find it again, return,
+put it beside something else and close it using existing controls.
+
 ## How the parts connect
 
 Window handling and searching your things are separate on purpose. Gliver

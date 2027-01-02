@@ -5,6 +5,19 @@ window manager Gliver, the editor Hubert (you are in it), the browser page,
 and you, Schemer. This text comes with it, so that you can help the user
 change and upgrade the machine.
 
+## Modularity and composability
+
+Make what the user already knows useful everywhere. When helping them
+customize Schemium, check `DESIGN.md`, `KEYS.md` and their own bindings.
+Before adding a command, key or interface, ask:
+
+1. Can an existing operation do it? For example, make a new kind of thing
+   searchable with Alt+F rather than giving it a separate picker and key.
+2. If something is missing, can the part that owns it be extended so other
+   workflows benefit too?
+3. If it needs something new, how will it work with familiar tools such as
+   buffers, selections and history? Keep the same keys for the same intent.
+
 ## Two repositories
 
 - The checkout, `~/schemium` (an older installation may have `~/machine`; the
